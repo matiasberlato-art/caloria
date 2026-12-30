@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CalorIA - Contador de Calorías con IA</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f4f5;
+      color: #18181b;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .loader-spin {
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar for desktop preview */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #e4e4e7;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start sm:py-6">
+
+  <!-- Contenedor principal estilo App móvil centrada -->
+  <div class="w-full max-w-md bg-white min-h-screen sm:min-h-[820px] sm:rounded-[2.25rem] sm:shadow-2xl sm:border sm:border-zinc-200/80 flex flex-col relative overflow-hidden">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between px-5 pt-6 pb-4 bg-white/95 backdrop-blur-md sticky top-0 z-20 border-b border-zinc-100">
+      <div class="flex flex-col items-start">
+        <!-- Logo SVG caloriA -->
+        <svg viewBox="0 0 245 64" class="h-8 w-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="caloriA">
+          <defs>
+            <linearGradient id="caloriaGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ef3b36" />
+              <stop offset="50%" stop-color="#ff7a18" />
+              <stop offset="100%" stop-color="#ffb800" />
+            </linearGradient>
+          </defs>
+          <!-- Texto "cal" -->
+          <text x="0" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="#1e2430" letter-spacing="-1.5">cal</text>
+          <!-- Letra "o" con llama interior -->
+          <g transform="translate(76, 17)">
+            <circle cx="17.5" cy="18.5" r="17.5" fill="#1e2430" />
+            <path d="M17.5 6.5 C19.5 11, 24 14.5, 24 20.5 C24 24.5, 21.1 27.5, 17.5 27.5 C13.9 27.5, 11 24.5, 11 20.5 C11 17.5, 12.6 15.2, 14 13.8 C14 16, 15.3 17, 16.5 17 C16.2 13, 16 9.5, 17.5 6.5 Z" fill="#ffffff" />
+          </g>
+          <!-- Letra "r" -->
+          <text x="114" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="#1e2430" letter-spacing="-1.5">r</text>
+          <!-- Letra "i" con llama como punto en degradado -->
+          <rect x="140" y="21" width="11" height="31" rx="2" fill="url(#caloriaGrad)" />
+          <path d="M148 2 C152 7, 154 11, 151 15.5 C148.5 19, 143 19.5, 140.5 16 C138.5 13, 140 9, 143 6.5 C143 9, 144.5 10, 146 9.5 C147.5 7, 147.5 4.5, 148 2 Z" fill="url(#caloriaGrad)" />
+          <!-- Letra "A" en degradado -->
+          <text x="155" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="url(#caloriaGrad)" letter-spacing="-1">A</text>
+        </svg>
+        <p class="text-[11px] font-medium text-zinc-500 mt-0.5 capitalize" id="fecha-hoy">Hoy</p>
+      </div>
+      <button onclick="abrirConfig()" class="p-2.5 rounded-full hover:bg-zinc-100 active:scale-95 text-zinc-600 transition" title="Configuración">
+        <i data-lucide="settings" class="w-5 h-5"></i>
+      </button>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 px-5 py-5 space-y-5 overflow-y-auto pb-10">
+
+      <!-- Panel de Resumen Diario (Modo Oscuro) -->
+      <section class="bg-zinc-900 text-white rounded-3xl p-5 shadow-xl shadow-zinc-900/15 relative overflow-hidden">
+        <!-- Subtle glow accent -->
+        <div class="absolute -top-10 -right-10 w-32 h-32 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="flex justify-between items-start mb-4 relative z-10">
+          <div>
+            <p class="text-zinc-400 text-[11px] uppercase tracking-wider font-semibold">Calorías de hoy</p>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span class="text-4xl font-extrabold tracking-tight tabular-nums" id="total-kcal">0</span>
+              <span class="text-sm text-zinc-400 font-medium">/ <span id="meta-kcal-display">2000</span> kcal</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <span id="kcal-restantes-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/20">
+              Quedan 2000
+            </span>
+          </div>
+        </div>
+
+        <!-- Barra de progreso animada -->
+        <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden mb-5 relative z-10">
+          <div id="barra-progreso" class="h-full bg-emerald-500 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
+        </div>
+
+        <!-- Macronutrientes -->
+        <div class="grid grid-cols-3 gap-2.5 text-center relative z-10">
+          <div class="bg-zinc-800/80 border border-zinc-700/50 rounded-2xl p-2.5">
+            <p class="text-[11px] text-zinc-400 font-medium">Proteínas</p>
+            <p class="text-base font-bold text-sky-400 mt-0.5 tabular-nums"><span id="total-prot">0</span>g</p>
+          </div>
+          <div class="bg-zinc-800/80 border border-zinc-700/50 rounded-2xl p-2.5">
+            <p class="text-[11px] text-zinc-400 font-medium">Carbos</p>
+            <p class="text-base font-bold text-amber-400 mt-0.5 tabular-nums"><span id="total-carb">0</span>g</p>
+          </div>
+          <div class="bg-zinc-800/80 border border-zinc-700/50 rounded-2xl p-2.5">
+            <p class="text-[11px] text-zinc-400 font-medium">Grasas</p>
+            <p class="text-base font-bold text-rose-400 mt-0.5 tabular-nums"><span id="total-gras">0</span>g</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Zona de carga: Cámara y Galería -->
+      <section class="space-y-3">
+        <input type="file" id="input-galeria" accept="image/*" class="hidden" onchange="procesarImagen(event)" />
+
+        <button onclick="document.getElementById('input-galeria').click()" class="w-full flex flex-col items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white rounded-2xl py-4 px-4 shadow-md shadow-emerald-600/20 transition text-center">
+          <i data-lucide="image" class="w-6 h-6"></i>
+          <span class="text-sm font-semibold leading-tight">Subir foto del plato</span>
+          <span class="text-[11px] text-emerald-100 font-medium">Seleccioná una imagen desde tu galería o dispositivo</span>
+        </button>
+
+        <button onclick="abrirGuiaFoto()" class="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold text-zinc-600 hover:text-emerald-700 bg-zinc-100 hover:bg-emerald-50 border border-zinc-200/80 hover:border-emerald-200 rounded-xl transition active:scale-[0.98]">
+          <i data-lucide="info" class="w-4 h-4"></i>
+          <span>Ver cómo sacar foto</span>
+        </button>
+
+        <!-- Probar foto de ejemplo -->
+        <div class="bg-zinc-50 border border-zinc-200/70 rounded-2xl p-3">
+          <div class="flex items-center gap-1.5 mb-2">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <p class="text-[11px] font-semibold text-zinc-600 uppercase tracking-wide">Probar foto de ejemplo</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="probarEjemplo('milanesa')" class="text-xs font-medium bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 text-zinc-700 border border-zinc-200 rounded-xl px-3 py-1.5 transition active:scale-95">
+              🍽️ Milanesa con papas
+            </button>
+            <button onclick="probarEjemplo('bowl')" class="text-xs font-medium bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 text-zinc-700 border border-zinc-200 rounded-xl px-3 py-1.5 transition active:scale-95">
+              🥑 Bowl de pollo y palta
+            </button>
+            <button onclick="probarEjemplo('tostadas')" class="text-xs font-medium bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 text-zinc-700 border border-zinc-200 rounded-xl px-3 py-1.5 transition active:scale-95">
+              🍳 Tostadas con huevo
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel de análisis / Vista previa y Resultados -->
+      <section id="panel-analisis" class="hidden bg-white border border-zinc-200 rounded-3xl p-4 shadow-sm space-y-3.5 fade-in">
+        <div class="relative rounded-2xl overflow-hidden bg-zinc-100 h-48">
+          <img id="preview-img" src="" alt="Plato a analizar" class="w-full h-full object-cover" />
+          <div id="overlay-loading" class="absolute inset-0 bg-zinc-900/65 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-4 text-center">
+            <i data-lucide="loader-2" class="w-8 h-8 loader-spin text-emerald-400 mb-2"></i>
+            <p class="font-semibold text-sm">Analizando tu plato con IA...</p>
+            <p class="text-xs text-zinc-300 mt-1">Estimando porciones, calorías y macros</p>
+          </div>
+        </div>
+
+        <!-- Resultado del análisis -->
+        <div id="resultado-actual" class="hidden space-y-3 fade-in">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <h3 id="res-nombre" class="font-bold text-base text-zinc-900 leading-tight">Nombre del plato</h3>
+              <p id="res-nota" class="text-xs text-zinc-500 mt-1"></p>
+            </div>
+            <div class="bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-extrabold px-3 py-1.5 rounded-xl text-sm whitespace-nowrap tabular-nums">
+              <span id="res-kcal">0</span> kcal
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="bg-sky-50 text-sky-700 border border-sky-100 rounded-xl py-2 font-semibold">Prot: <span id="res-prot">0</span>g</div>
+            <div class="bg-amber-50 text-amber-700 border border-amber-100 rounded-xl py-2 font-semibold">Carb: <span id="res-carb">0</span>g</div>
+            <div class="bg-rose-50 text-rose-700 border border-rose-100 rounded-xl py-2 font-semibold">Grasa: <span id="res-gras">0</span>g</div>
+          </div>
+
+          <div class="bg-zinc-50 border border-zinc-100 rounded-2xl p-3">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-zinc-400 mb-2">Desglose estimado</p>
+            <ul id="res-ingredientes" class="space-y-1.5 text-xs text-zinc-700"></ul>
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button onclick="guardarComidaActual()" class="flex-1 bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] text-white font-semibold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-1.5 shadow-sm">
+              <i data-lucide="plus" class="w-4 h-4"></i> Sumar a mi día
+            </button>
+            <button onclick="cerrarAnalisis()" class="px-4 bg-zinc-100 hover:bg-zinc-200 active:scale-[0.98] text-zinc-700 font-medium py-2.5 rounded-xl text-sm transition">
+              Descartar
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Historial: Comidas de hoy -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-zinc-900 text-base">Comidas de hoy</h2>
+          <button onclick="abrirConfirmarBorrar()" id="btn-borrar-todo" class="text-xs text-rose-600 hover:text-rose-700 hover:underline font-semibold hidden">
+            Borrar todo
+          </button>
+        </div>
+
+        <div id="lista-comidas" class="space-y-2.5">
+          <!-- Render dinámico -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal Configuración -->
+  <div id="modal-config" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4 fade-in">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-5 h-5 text-emerald-600"></i>
+          <h2 class="font-bold text-lg text-zinc-900">Configuración</h2>
+        </div>
+        <button onclick="cerrarConfig()" class="p-1.5 rounded-full hover:bg-zinc-100 text-zinc-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="text-xs font-semibold text-zinc-700">Meta diaria de calorías (kcal)</label>
+        <input type="number" id="input-meta-kcal" placeholder="2000" min="800" max="10000" class="w-full border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+        <p class="text-[11px] text-zinc-500">Se usa para calcular tu progreso y calorías restantes del día.</p>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button onclick="cerrarConfig()" class="flex-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold py-2.5 rounded-xl text-sm transition">
+          Cancelar
+        </button>
+        <button onclick="guardarConfig()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition shadow-sm">
+          Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmar Borrar Todo (reemplazo de confirm()) -->
+  <div id="modal-borrar" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-xs p-5 shadow-2xl space-y-4 text-center fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-base text-zinc-900">¿Borrar todas las comidas?</h3>
+        <p class="text-xs text-zinc-500 mt-1">Se eliminará el registro de hoy y tus contadores volverán a cero.</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="cerrarConfirmarBorrar()" class="flex-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold py-2.5 rounded-xl text-sm transition">
+          Cancelar
+        </button>
+        <button onclick="confirmarLimpiarDia()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+          Sí, borrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cámara en Vivo -->
+  <div id="modal-camara" class="hidden fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-between p-5">
+    <div class="w-full max-w-md flex items-center justify-between text-white">
+      <div>
+        <h3 class="font-bold text-base">Sacar foto del plato</h3>
+        <p class="text-[11px] text-zinc-400">Enfocá la comida con buena luz</p>
+      </div>
+      <button onclick="cerrarCamara()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition" title="Cerrar cámara">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+  <!-- Modal Guía: Cómo sacar una buena foto -->
+  <div id="modal-guia-foto" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4 fade-in">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+          </div>
+          <h2 class="font-bold text-lg text-zinc-900">Cómo sacar la foto</h2>
+        </div>
+        <button onclick="cerrarGuiaFoto()" class="p-1.5 rounded-full hover:bg-zinc-100 text-zinc-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <ul class="space-y-3 text-xs text-zinc-700">
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <span><b>Foto desde arriba (cenital):</b> Mantené el celular paralelo al plato para que se vean bien todos los ingredientes y las porciones.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <span><b>Buena iluminación:</b> Preferí luz natural o bien pareja. Evitá sombras fuertes o usar flash directo.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <span><b>Plato completo y enfocado:</b> Dejá un pequeño margen alrededor del plato y asegurate de que la imagen no salga movida.</span>
+        </li>
+      </ul>
+
+      <button onclick="cerrarGuiaFoto()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition shadow-sm">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-zinc-900 text-white px-4 py-2.5 rounded-full text-xs font-medium shadow-xl z-50 flex items-center gap-2 whitespace-nowrap"></div>
+
+  <script>
+    // Inicializar íconos Lucide
+    lucide.createIcons();
+
+    // Claves de almacenamiento local
+    const STORAGE_KEY_META = 'caloria_meta_kcal_v2';
+    const STORAGE_KEY_COMIDAS = 'caloria_comidas_v2';
+
+    // Estado de la app
+    let metaKcal = parseInt(localStorage.getItem(STORAGE_KEY_META)) || 2000;
+    let comidas = JSON.parse(localStorage.getItem(STORAGE_KEY_COMIDAS) || '[]');
+    let analisisPendiente = null;
+
+    // Mostrar fecha actual en español
+    const hoy = new Date();
+    document.getElementById('fecha-hoy').textContent = hoy.toLocaleDateString('es-AR', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long'
+    });
+
+    // Helper: generar SVG data URLs bonitos para las fotos de ejemplo (sin dependencias externas que puedan fallar)
+    function crearBannerEjemplo(emoji, titulo, bg1, bg2) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${bg1}"/>
+              <stop offset="100%" stop-color="${bg2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="400" fill="url(#g)"/>
+          <circle cx="300" cy="185" r="105" fill="rgba(255,255,255,0.22)"/>
+          <text x="300" y="218" font-size="110" text-anchor="middle">${emoji}</text>
+          <text x="300" y="340" font-family="Inter, sans-serif" font-size="26" font-weight="700" fill="#ffffff" text-anchor="middle">${titulo}</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
+    }
+
+    // Datos de ejemplo para prueba instantánea
+    const EJEMPLOS = {
+      milanesa: {
+        nombre: 'Milanesa de ternera con papas fritas',
+        calorias: 780,
+        proteinas: 38,
+        carbohidratos: 62,
+        grasas: 42,
+        nota: 'Plato abundante. Buena fuente de proteína, aunque elevado en grasas por la fritura.',
+        ingredientes: [
+          { item: 'Milanesa de ternera rebozada (180g)', kcal: 420 },
+          { item: 'Papas fritas porción mediana (140g)', kcal: 310 },
+          { item: 'Aceite de cocción estimado', kcal: 50 }
+        ],
+        imagen: crearBannerEjemplo('🍽️', 'Milanesa con papas fritas', '#d97706', '#b45309')
+      },
+      bowl: {
+        nombre: 'Bowl de pollo, palta y arroz integral',
+        calorias: 540,
+        proteinas: 42,
+        carbohidratos: 46,
+        grasas: 21,
+        nota: 'Comida muy equilibrada, rica en proteínas magras y grasas saludables.',
+        ingredientes: [
+          { item: 'Pechuga de pollo a la plancha (160g)', kcal: 240 },
+          { item: 'Arroz integral cocido (150g)', kcal: 165 },
+          { item: 'Palta fresca (1/2 unidad)', kcal: 115 },
+          { item: 'Tomates cherry y hojas verdes', kcal: 20 }
+        ],
+        imagen: crearBannerEjemplo('🥑', 'Bowl de pollo y palta', '#059669', '#047857')
+      },
+      tostadas: {
+        nombre: 'Tostadas de pan integral con huevo',
+        calorias: 365,
+        proteinas: 18,
+        carbohidratos: 34,
+        grasas: 17,
+        nota: 'Excelente opción de desayuno o merienda saciante y nutritiva.',
+        ingredientes: [
+          { item: '2 rebanadas de pan integral tostado', kcal: 160 },
+          { item: '2 huevos revueltos / poché', kcal: 145 },
+          { item: 'Queso crema light / aceite oliva', kcal: 60 }
+        ],
+        imagen: crearBannerEjemplo('🍳', 'Tostadas con huevo', '#ea580c', '#c2410c')
+      }
+    };
+
+    // Toast notification
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    // Configuración
+    function abrirConfig() {
+      document.getElementById('input-meta-kcal').value = metaKcal;
+      document.getElementById('modal-config').classList.remove('hidden');
+    }
+
+    function cerrarConfig() {
+      document.getElementById('modal-config').classList.add('hidden');
+    }
+
+    function guardarConfig() {
+      const nuevaMeta = parseInt(document.getElementById('input-meta-kcal').value);
+      if (nuevaMeta && nuevaMeta >= 800 && nuevaMeta <= 10000) {
+        metaKcal = nuevaMeta;
+        localStorage.setItem(STORAGE_KEY_META, metaKcal);
+        cerrarConfig();
+        renderizar();
+        showToast('Configuración guardada');
+      } else {
+        showToast('Ingresá un valor entre 800 y 10000 kcal');
+      }
+    }
+
+    // Modal borrar todo
+    function abrirConfirmarBorrar() {
+      if (comidas.length === 0) return;
+      document.getElementById('modal-borrar').classList.remove('hidden');
+    }
+
+    function cerrarConfirmarBorrar() {
+      document.getElementById('modal-borrar').classList.add('hidden');
+    }
+
+    function confirmarLimpiarDia() {
+      comidas = [];
+      localStorage.setItem(STORAGE_KEY_COMIDAS, JSON.stringify(comidas));
+      cerrarConfirmarBorrar();
+      renderizar();
+      showToast('Se borraron todas las comidas de hoy');
+    }
+
+    // Render principal
+    function renderizar() {
+      const totalKcal = comidas.reduce((acc, c) => acc + (c.calorias || 0), 0);
+      const totalProt = comidas.reduce((acc, c) => acc + (c.proteinas || 0), 0);
+      const totalCarb = comidas.reduce((acc, c) => acc + (c.carbohidratos || 0), 0);
+      const totalGras = comidas.reduce((acc, c) => acc + (c.grasas || 0), 0);
+
+      document.getElementById('total-kcal').textContent = Math.round(totalKcal);
+      document.getElementById('meta-kcal-display').textContent = metaKcal;
+      document.getElementById('total-prot').textContent = Math.round(totalProt);
+      document.getElementById('total-carb').textContent = Math.round(totalCarb);
+      document.getElementById('total-gras').textContent = Math.round(totalGras);
+
+      const pct = Math.min(100, Math.round((totalKcal / metaKcal) * 100));
+      const barra = document.getElementById('barra-progreso');
+      barra.style.width = pct + '%';
+
+      const restantes = Math.round(metaKcal - totalKcal);
+      const badge = document.getElementById('kcal-restantes-badge');
+      if (restantes >= 0) {
+        badge.textContent = `Quedan ${restantes}`;
+        badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/20';
+        barra.className = 'h-full bg-emerald-500 rounded-full transition-all duration-700 ease-out';
+      } else {
+        badge.textContent = `Excedido +${Math.abs(restantes)}`;
+        badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-400 border border-rose-500/20';
+        barra.className = 'h-full bg-rose-500 rounded-full transition-all duration-700 ease-out';
+      }
+
+      const btnBorrar = document.getElementById('btn-borrar-todo');
+      const lista = document.getElementById('lista-comidas');
+
+      if (comidas.length === 0) {
+        btnBorrar.classList.add('hidden');
+        lista.innerHTML = `
+          <div class="text-center py-9 bg-zinc-50 rounded-2xl border border-dashed border-zinc-200">
+            <i data-lucide="utensils" class="w-7 h-7 text-zinc-300 mx-auto mb-2"></i>
+            <p class="text-sm text-zinc-600 font-semibold">Todavía no cargaste comidas</p>
+            <p class="text-xs text-zinc-400 mt-1">Sacá una foto o probá un ejemplo arriba</p>
+          </div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      btnBorrar.classList.remove('hidden');
+      lista.innerHTML = comidas.map((c, idx) => `
+        <div class="flex items-center gap-3 bg-white border border-zinc-100 rounded-2xl p-3 shadow-xs hover:border-zinc-200 transition fade-in">
+          <img src="${c.imagen}" alt="${c.nombre}" class="w-16 h-16 rounded-xl object-cover bg-zinc-100 shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-start gap-2">
+              <h4 class="font-semibold text-sm text-zinc-900 truncate">${c.nombre}</h4>
+              <span class="font-bold text-sm text-emerald-600 shrink-0 tabular-nums">${Math.round(c.calorias)} kcal</span>
+            </div>
+            <p class="text-[11px] text-zinc-400 mt-0.5">${c.hora}</p>
+            <div class="flex gap-2.5 mt-1.5 text-[11px] text-zinc-600">
+              <span>P: <b class="text-sky-600">${Math.round(c.proteinas)}g</b></span>
+              <span>C: <b class="text-amber-600">${Math.round(c.carbohidratos)}g</b></span>
+              <span>G: <b class="text-rose-600">${Math.round(c.grasas)}g</b></span>
+            </div>
+          </div>
+          <button onclick="eliminarComida(${idx})" class="p-2 text-zinc-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition" title="Eliminar comida">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function eliminarComida(idx) {
+      comidas.splice(idx, 1);
+      localStorage.setItem(STORAGE_KEY_COMIDAS, JSON.stringify(comidas));
+      renderizar();
+      showToast('Comida eliminada');
+    }
+
+    // Mostrar resultados en la tarjeta de análisis
+    function mostrarResultado(data) {
+      analisisPendiente = {
+        ...data,
+        hora: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      document.getElementById('res-nombre').textContent = data.nombre || 'Plato analizado';
+      document.getElementById('res-nota').textContent = data.nota || '';
+      document.getElementById('res-kcal').textContent = Math.round(data.calorias || 0);
+      document.getElementById('res-prot').textContent = Math.round(data.proteinas || 0);
+      document.getElementById('res-carb').textContent = Math.round(data.carbohidratos || 0);
+      document.getElementById('res-gras').textContent = Math.round(data.grasas || 0);
+
+      const ul = document.getElementById('res-ingredientes');
+      ul.innerHTML = (data.ingredientes || []).map(ing => `
+        <li class="flex justify-between items-center gap-2">
+          <span class="truncate">• ${ing.item}</span>
+          <span class="font-semibold text-zinc-900 shrink-0 tabular-nums">${Math.round(ing.kcal)} kcal</span>
+        </li>
+      `).join('');
+
+      document.getElementById('overlay-loading').classList.add('hidden');
+      document.getElementById('resultado-actual').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // Probar foto de ejemplo instantánea
+    function probarEjemplo(clave) {
+      const ejemplo = EJEMPLOS[clave];
+      if (!ejemplo) return;
+
+      document.getElementById('preview-img').src = ejemplo.imagen;
+      document.getElementById('panel-analisis').classList.remove('hidden');
+      document.getElementById('overlay-loading').classList.remove('hidden');
+      document.getElementById('resultado-actual').classList.add('hidden');
+      document.getElementById('panel-analisis').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      // Análisis rápido para la demostración
+      setTimeout(() => {
+        mostrarResultado(ejemplo);
+      }, 250);
+    }
+
+    // Comprimir imagen (optimizada para envío rápido a Gemini)
+    function comprimirImagen(file, maxWidth = 512) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          return reject(new Error('El archivo seleccionado no es una imagen válida.'));
+        }
+
+        const procesarElementoImagen = (img, cleanup) => {
+          try {
+            const canvas = document.createElement('canvas');
+            let width = img.naturalWidth || img.width;
+            let height = img.naturalHeight || img.height;
+            if (!width || !height) {
+              if (cleanup) cleanup();
+              return reject(new Error('La imagen no tiene dimensiones válidas.'));
+            }
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+            if (cleanup) cleanup();
+            resolve(dataUrl);
+          } catch (err) {
+            if (cleanup) cleanup();
+            reject(new Error('No se pudo comprimir la imagen: ' + (err.message || 'error de canvas')));
+          }
+        };
+
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Error al leer el archivo desde el dispositivo.'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => procesarElementoImagen(img);
+          img.onerror = () => {
+            // Fallback con createObjectURL por si el DataURL es muy grande o tiene problemas en el navegador
+            const objectUrl = URL.createObjectURL(file);
+            const fallbackImg = new Image();
+            fallbackImg.onload = () => procesarElementoImagen(fallbackImg, () => URL.revokeObjectURL(objectUrl));
+            fallbackImg.onerror = () => {
+              URL.revokeObjectURL(objectUrl);
+              reject(new Error('Formato de imagen no soportado por el navegador (probá con JPG o PNG).'));
+            };
+            fallbackImg.src = objectUrl;
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Llamada a la API de Gemini con reintentos exponenciales
+    async function llamarGeminiConRetry(url, payload, maxRetries = 3) {
+      let delay = 1000;
+      for (let i = 0; i < maxRetries; i++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (response.ok) return await response.json();
+          if (response.status === 429 && i < maxRetries - 1) {
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          throw new Error(`HTTP ${response.status}`);
+        } catch (err) {
+          if (i === maxRetries - 1) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    // Modal guía de foto
+    function abrirGuiaFoto() {
+      document.getElementById('modal-guia-foto').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function cerrarGuiaFoto() {
+      document.getElementById('modal-guia-foto').classList.add('hidden');
+    }
+
+    // Cámara en vivo (getUserMedia con fallback al input nativo)
+    let streamCamara = null;
+
+    async function abrirCamara() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById('input-camara').click();
+        return;
+      }
+
+      try {
+        streamCamara = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        const video = document.getElementById('video-camara');
+        video.srcObject = streamCamara;
+        document.getElementById('modal-camara').classList.remove('hidden');
+        lucide.createIcons();
+      } catch (err) {
+        console.warn('No se pudo abrir la cámara en vivo, usando selector nativo:', err);
+        document.getElementById('input-camara').click();
+      }
+    }
+
+    function cerrarCamara() {
+      if (streamCamara) {
+        streamCamara.getTracks().forEach(track => track.stop());
+        streamCamara = null;
+      }
+      const video = document.getElementById('video-camara');
+      if (video) video.srcObject = null;
+      document.getElementById('modal-camara').classList.add('hidden');
+    }
+
+    async function capturarFotoCamara() {
+      const video = document.getElementById('video-camara');
+      if (!video || !video.videoWidth) return;
+
+      const maxWidth = 512;
+      let width = video.videoWidth;
+      let height = video.videoHeight;
+      if (width > maxWidth) {
+        height = Math.round((height * maxWidth) / width);
+        width = maxWidth;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, width, height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+
+      cerrarCamara();
+      await analizarDataUrl(dataUrl);
+    }
+
+    // Procesar archivo subido desde el input de galería
+    async function procesarImagen(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+
+      try {
+        const dataUrl = await comprimirImagen(file);
+        await analizarDataUrl(dataUrl);
+      } catch (err) {
+        const mensaje = err instanceof Error ? err.message : 'No se pudo cargar la imagen. Probá con JPG o PNG.';
+        console.error('Error al procesar la imagen:', mensaje);
+        showToast(mensaje);
+      }
+    }
+
+    // Analizar cualquier imagen en formato DataURL enviándola a tu backend (/api/generar)
+    async function analizarDataUrl(dataUrl) {
+      const base64Data = dataUrl.split(',')[1];
+
+      document.getElementById('preview-img').src = dataUrl;
+      document.getElementById('panel-analisis').classList.remove('hidden');
+      document.getElementById('overlay-loading').classList.remove('hidden');
+      document.getElementById('resultado-actual').classList.add('hidden');
+      document.getElementById('panel-analisis').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      try {
+        // Prompt conciso para minimizar la latencia de respuesta
+        const prompt = `Estimá calorías y macros de la comida visible. Respondé rápido en JSON español con: nombre, calorias, proteinas, carbohidratos, grasas, nota (1 frase corta) e ingredientes (máx 4 items).`;
+
+        // Envía el prompt y la imagen a tu backend, donde el servidor llama a Gemini con tu clave privada
+        const apiUrl = '/api/generar';
+
+        // En vista previa (blob:/file:) no existe un servidor HTTP que resuelva rutas relativas como /api/generar
+        const esVistaPreviaLocal = window.location.protocol === 'blob:' || window.location.protocol === 'file:';
+        if (esVistaPreviaLocal) {
+          setTimeout(() => {
+            mostrarResultado({
+              nombre: 'Plato subido (vista previa sin backend)',
+              calorias: 485,
+              proteinas: 28,
+              carbohidratos: 44,
+              grasas: 21,
+              nota: 'En esta vista previa (blob:) no hay un servidor activo para /api/generar. Al desplegar con api/generar.js analizará la foto real.',
+              ingredientes: [
+                { item: 'Proteína principal estimada', kcal: 210 },
+                { item: 'Guarnición / carbohidratos', kcal: 195 },
+                { item: 'Aceites / aderezos estimados', kcal: 80 }
+              ],
+              imagen: dataUrl
+            });
+            showToast('Vista previa: conectá /api/generar en producción para análisis real');
+          }, 300);
+          return;
+        }
+
+        const payload = {
+          prompt,
+          image: base64Data,
+          mimeType: 'image/jpeg'
+        };
+
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          let mensajeError = `Error ${response.status} al comunicarse con el servidor.`;
+          try {
+            const errBody = await response.json();
+            if (errBody?.error) mensajeError = errBody.error;
+          } catch (_) {
+            // Mantener mensaje por defecto si la respuesta no es JSON
+          }
+
+          if (response.status === 429) {
+            mensajeError = 'Se superó el límite de pedidos. Esperá unos segundos y volvé a intentar.';
+          }
+
+          throw new Error(mensajeError);
+        }
+
+        const result = await response.json();
+
+        // Soporta tanto el JSON ya parseado desde tu servidor como la respuesta cruda de Gemini
+        const parsed = result.nombre
+          ? result
+          : JSON.parse(result.candidates?.[0]?.content?.parts?.[0]?.text || result.text || '{}');
+
+        if (!parsed.nombre) {
+          throw new Error('La respuesta del servidor no incluyó los datos nutricionales esperados.');
+        }
+
+        mostrarResultado({
+          ...parsed,
+          imagen: dataUrl
+        });
+
+      } catch (err) {
+        console.error('Error en /api/generar:', err);
+        cerrarAnalisis();
+        showToast(err.message || 'No se pudo analizar la foto. Intentá nuevamente.');
+      }
+    }
+
+    function guardarComidaActual() {
+      if (!analisisPendiente) return;
+      comidas.unshift(analisisPendiente);
+      localStorage.setItem(STORAGE_KEY_COMIDAS, JSON.stringify(comidas));
+      analisisPendiente = null;
+      cerrarAnalisis();
+      renderizar();
+      showToast('¡Comida sumada a tu día!');
+    }
+
+    function cerrarAnalisis() {
+      document.getElementById('panel-analisis').classList.add('hidden');
+      analisisPendiente = null;
+    }
+
+    // Render inicial
+    renderizar();
+  </script>
+</body>
+</html>
