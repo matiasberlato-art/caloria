@@ -466,6 +466,13 @@
       showToast('Se borraron todas las comidas de hoy');
     }
 
+    // Escapar texto externo antes de interpolarlo en contenido o atributos HTML.
+    function escaparHTML(valor) {
+      return String(valor ?? '').replace(/[&<>"']/g, caracter => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[caracter]);
+    }
+
     // Render principal
     function renderizar() {
       const totalKcal = comidas.reduce((acc, c) => acc + (c.calorias || 0), 0);
@@ -513,10 +520,10 @@
       btnBorrar.classList.remove('hidden');
       lista.innerHTML = comidas.map((c, idx) => `
         <div class="flex items-center gap-3 bg-white border border-zinc-100 rounded-2xl p-3 shadow-xs hover:border-zinc-200 transition fade-in">
-          <img src="${c.imagen}" alt="${c.nombre}" class="w-16 h-16 rounded-xl object-cover bg-zinc-100 shrink-0" />
+          <img src="${c.imagen}" alt="${escaparHTML(c.nombre)}" class="w-16 h-16 rounded-xl object-cover bg-zinc-100 shrink-0" />
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-start gap-2">
-              <h4 class="font-semibold text-sm text-zinc-900 truncate">${c.nombre}</h4>
+              <h4 class="font-semibold text-sm text-zinc-900 truncate">${escaparHTML(c.nombre)}</h4>
               <span class="font-bold text-sm text-emerald-600 shrink-0 tabular-nums">${Math.round(c.calorias)} kcal</span>
             </div>
             <p class="text-[11px] text-zinc-400 mt-0.5">${c.hora}</p>
@@ -558,7 +565,7 @@
       const ul = document.getElementById('res-ingredientes');
       ul.innerHTML = (data.ingredientes || []).map(ing => `
         <li class="flex justify-between items-center gap-2">
-          <span class="truncate">• ${ing.item}</span>
+          <span class="truncate">• ${escaparHTML(ing.item)}</span>
           <span class="font-semibold text-zinc-900 shrink-0 tabular-nums">${Math.round(ing.kcal)} kcal</span>
         </li>
       `).join('');
