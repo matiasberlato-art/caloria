@@ -8,6 +8,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Conversor de fotos HEIC/HEIF a JPEG -->
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -726,10 +728,10 @@
     }
 
     function resaltarPresetActivo(val) {
-      [1500, 2000, 2600].forEach(p => {
-        const btn = document.getElementById(`preset-${p}`);
+      [1500, 2000, 2600].forEach(preset => {
+        const btn = document.getElementById(`preset-${preset}`);
         if (!btn) return;
-        if (p === val) {
+        if (val === preset) {
           btn.className = 'py-2 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-center transition shadow-xs';
         } else {
           btn.className = 'py-2 px-2 rounded-xl border border-zinc-200 bg-white hover:bg-emerald-50 hover:border-emerald-300 text-center transition';
@@ -958,10 +960,24 @@
       }, 250);
     }
 
-    // Comprimir imagen (optimizada para envío rápido a Gemini)
-    function comprimirImagen(file, maxWidth = 512) {
+    // Convertir HEIC/HEIF antes de comprimir a JPEG para el backend.
+    async function comprimirImagen(file, maxWidth = 512) {
+      if (!file) throw new Error('No se seleccionó ningún archivo.');
+
+      const nombre = (file.name || '').toLowerCase();
+      const esHeic = ['image/heic', 'image/heif'].includes(file.type) || /\.hei[cf]$/.test(nombre);
+      if (esHeic && typeof heic2any === 'function') {
+        try {
+          showToast('Convirtiendo foto del celular...');
+          const convertido = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.75 });
+          file = Array.isArray(convertido) ? convertido[0] : convertido;
+        } catch (_) {
+          // Safari u otros navegadores pueden decodificar la foto original sin conversor.
+        }
+      }
+
       return new Promise((resolve, reject) => {
-        if (!file || !file.type.startsWith('image/')) {
+        if (!file || (!file.type.startsWith('image/') && !esHeic)) {
           return reject(new Error('El archivo seleccionado no es una imagen válida.'));
         }
 
