@@ -22,7 +22,7 @@ La función usa `gemini-3.5-flash-lite` mediante la API REST de Gemini. El naveg
 
 - Los resultados son estimaciones, no mediciones ni consejo médico.
 - **El endpoint es público y no implementa autenticación ni un límite distribuido de peticiones.** Las comprobaciones de formato y origen no impiden el consumo por clientes directos. Antes de compartirlo ampliamente, configurá cuotas y alertas en Google y protección contra abuso/autenticación según el uso previsto. Las llamadas pueden generar cargos en Google y Vercel.
-- La cámara y la guía de fotos conservan las limitaciones del HTML original; la guía está dentro de un modal de cámara oculto.
+- La interfaz usa el diseño oscuro de CalorIA, con anillo de progreso, hidratación, 20 platos de ejemplo y ajustes de meta. Conserva las comidas y la meta ya guardadas en este navegador. Las fotos se seleccionan desde el dispositivo y se convierten a JPEG; los formatos que el navegador no pueda decodificar requieren exportarse como JPG o PNG.
 - La interfaz carga Tailwind y Lucide desde CDN y requiere conexión a internet.
 
 ## Verificación

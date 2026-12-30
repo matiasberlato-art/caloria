@@ -15,8 +15,8 @@
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #f4f4f5;
-      color: #18181b;
+      background-color: #09090b;
+      color: #f4f4f5;
       -webkit-tap-highlight-color: transparent;
     }
     .loader-spin {
@@ -41,138 +41,203 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #e4e4e7;
+      background: #27272a;
       border-radius: 9999px;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-start sm:py-6">
 
-  <!-- Contenedor principal estilo App móvil centrada -->
-  <div class="w-full max-w-md bg-white min-h-screen sm:min-h-[820px] sm:rounded-[2.25rem] sm:shadow-2xl sm:border sm:border-zinc-200/80 flex flex-col relative overflow-hidden">
+  <!-- Contenedor principal estilo App móvil Fitness centrada -->
+  <div class="w-full max-w-md bg-zinc-950 min-h-screen sm:min-h-[820px] sm:rounded-[2.25rem] sm:shadow-2xl sm:border sm:border-zinc-800 flex flex-col relative overflow-hidden">
 
     <!-- Header -->
-    <header class="flex items-center justify-between px-5 pt-6 pb-4 bg-white/95 backdrop-blur-md sticky top-0 z-20 border-b border-zinc-100">
+    <header class="flex items-center justify-between px-5 pt-6 pb-4 bg-zinc-950/90 backdrop-blur-md sticky top-0 z-20 border-b border-zinc-800/80">
       <div class="flex flex-col items-start">
-        <!-- Logo SVG caloriA -->
+        <!-- Logo SVG caloriA (adaptado a fondo oscuro) -->
         <svg viewBox="0 0 245 64" class="h-8 w-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="caloriA">
           <defs>
             <linearGradient id="caloriaGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#ef3b36" />
-              <stop offset="50%" stop-color="#ff7a18" />
-              <stop offset="100%" stop-color="#ffb800" />
+              <stop offset="0%" stop-color="#a3e635" />
+              <stop offset="50%" stop-color="#22c55e" />
+              <stop offset="100%" stop-color="#10b981" />
             </linearGradient>
           </defs>
           <!-- Texto "cal" -->
-          <text x="0" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="#1e2430" letter-spacing="-1.5">cal</text>
+          <text x="0" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="#ffffff" letter-spacing="-1.5">cal</text>
           <!-- Letra "o" con llama interior -->
           <g transform="translate(76, 17)">
-            <circle cx="17.5" cy="18.5" r="17.5" fill="#1e2430" />
-            <path d="M17.5 6.5 C19.5 11, 24 14.5, 24 20.5 C24 24.5, 21.1 27.5, 17.5 27.5 C13.9 27.5, 11 24.5, 11 20.5 C11 17.5, 12.6 15.2, 14 13.8 C14 16, 15.3 17, 16.5 17 C16.2 13, 16 9.5, 17.5 6.5 Z" fill="#ffffff" />
+            <circle cx="17.5" cy="18.5" r="17.5" fill="#27272a" stroke="#a3e635" stroke-width="2" />
+            <path d="M17.5 6.5 C19.5 11, 24 14.5, 24 20.5 C24 24.5, 21.1 27.5, 17.5 27.5 C13.9 27.5, 11 24.5, 11 20.5 C11 17.5, 12.6 15.2, 14 13.8 C14 16, 15.3 17, 16.5 17 C16.2 13, 16 9.5, 17.5 6.5 Z" fill="#a3e635" />
           </g>
           <!-- Letra "r" -->
-          <text x="114" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="#1e2430" letter-spacing="-1.5">r</text>
+          <text x="114" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="#ffffff" letter-spacing="-1.5">r</text>
           <!-- Letra "i" con llama como punto en degradado -->
           <rect x="140" y="21" width="11" height="31" rx="2" fill="url(#caloriaGrad)" />
           <path d="M148 2 C152 7, 154 11, 151 15.5 C148.5 19, 143 19.5, 140.5 16 C138.5 13, 140 9, 143 6.5 C143 9, 144.5 10, 146 9.5 C147.5 7, 147.5 4.5, 148 2 Z" fill="url(#caloriaGrad)" />
           <!-- Letra "A" en degradado -->
           <text x="155" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="url(#caloriaGrad)" letter-spacing="-1">A</text>
         </svg>
-        <p class="text-[11px] font-medium text-zinc-500 mt-0.5 capitalize" id="fecha-hoy">Hoy</p>
+        <p class="text-[11px] font-semibold text-lime-400/90 mt-0.5 capitalize tracking-wide" id="fecha-hoy">Hoy</p>
       </div>
-      <button onclick="abrirConfig()" class="p-2.5 rounded-full hover:bg-zinc-100 active:scale-95 text-zinc-600 transition" title="Configuración">
-        <i data-lucide="settings" class="w-5 h-5"></i>
+      <button onclick="abrirConfig()" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-lime-400 border border-zinc-700/80 active:scale-95 transition shadow-xs" title="Configuración y meta diaria">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+        <span class="text-xs font-semibold">Ajustes</span>
       </button>
     </header>
 
     <!-- Contenido principal -->
     <main class="flex-1 px-5 py-5 space-y-5 overflow-y-auto pb-10">
 
-      <!-- Panel de Resumen Diario (Modo Oscuro) -->
-      <section class="bg-zinc-900 text-white rounded-3xl p-5 shadow-xl shadow-zinc-900/15 relative overflow-hidden">
-        <!-- Subtle glow accent -->
-        <div class="absolute -top-10 -right-10 w-32 h-32 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none"></div>
+      <!-- Panel de Resumen Diario (Estilo Apple Fitness / Strava) -->
+      <section class="bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 text-white rounded-3xl p-5 shadow-2xl shadow-black/50 relative overflow-hidden border border-zinc-800">
+        <!-- Glow deportivo lima-esmeralda -->
+        <div class="absolute -top-14 -right-12 w-40 h-40 bg-lime-400/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-14 -left-10 w-36 h-36 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div class="flex justify-between items-start mb-4 relative z-10">
-          <div>
-            <p class="text-zinc-400 text-[11px] uppercase tracking-wider font-semibold">Calorías de hoy</p>
-            <div class="flex items-baseline gap-1.5 mt-1">
-              <span class="text-4xl font-extrabold tracking-tight tabular-nums" id="total-kcal">0</span>
-              <span class="text-sm text-zinc-400 font-medium">/ <span id="meta-kcal-display">2000</span> kcal</span>
+        <div class="flex items-center justify-between gap-4 mb-5 relative z-10">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <p class="text-zinc-400 text-[10px] uppercase tracking-widest font-bold">Energía de hoy</p>
+              <span id="kcal-restantes-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-lime-400/15 text-lime-400 border border-lime-400/30">
+                Quedan 2000
+              </span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-4xl font-black tracking-tight tabular-nums text-white" id="total-kcal">0</span>
+              <span class="text-sm text-zinc-500 font-semibold">/ <span id="meta-kcal-display">2000</span></span>
+            </div>
+            <button onclick="abrirConfig()" class="mt-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-800 hover:bg-lime-400/20 text-zinc-300 hover:text-lime-300 border border-zinc-700 hover:border-lime-400/40 transition">
+              <i data-lucide="zap" class="w-3 h-3 text-lime-400"></i> Ajustar objetivo
+            </button>
+          </div>
+
+          <!-- Anillo circular de progreso SVG -->
+          <div class="relative w-22 h-22 shrink-0 flex items-center justify-center">
+            <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8" />
+              <circle id="anillo-progreso" cx="40" cy="40" r="32" fill="none" stroke="#a3e635" stroke-width="8" stroke-linecap="round" stroke-dasharray="201.06" stroke-dashoffset="201.06" class="transition-all duration-700 ease-out" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="porcentaje-kcal" class="text-sm font-black tabular-nums text-white">0%</span>
+              <span class="text-[9px] text-lime-400 font-bold uppercase tracking-wider -mt-0.5">meta</span>
             </div>
           </div>
-          <div class="text-right">
-            <span id="kcal-restantes-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/20">
-              Quedan 2000
-            </span>
-          </div>
         </div>
 
-        <!-- Barra de progreso animada -->
-        <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden mb-5 relative z-10">
-          <div id="barra-progreso" class="h-full bg-emerald-500 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
+        <!-- Barra de progreso lineal secundaria -->
+        <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden mb-4 relative z-10">
+          <div id="barra-progreso" class="h-full bg-gradient-to-r from-lime-400 to-emerald-400 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
         </div>
 
-        <!-- Macronutrientes -->
-        <div class="grid grid-cols-3 gap-2.5 text-center relative z-10">
-          <div class="bg-zinc-800/80 border border-zinc-700/50 rounded-2xl p-2.5">
-            <p class="text-[11px] text-zinc-400 font-medium">Proteínas</p>
-            <p class="text-base font-bold text-sky-400 mt-0.5 tabular-nums"><span id="total-prot">0</span>g</p>
+        <!-- Macronutrientes con mini barras -->
+        <div class="grid grid-cols-3 gap-2.5 relative z-10">
+          <div class="bg-zinc-950/60 border border-zinc-800 rounded-2xl p-2.5">
+            <div class="flex items-center justify-between text-[10px] mb-1.5">
+              <span class="text-zinc-400 font-semibold uppercase tracking-wide">Prot</span>
+              <span class="text-sky-400 font-extrabold tabular-nums"><span id="total-prot">0</span>g</span>
+            </div>
+            <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+              <div id="barra-prot" class="h-full bg-sky-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
           </div>
-          <div class="bg-zinc-800/80 border border-zinc-700/50 rounded-2xl p-2.5">
-            <p class="text-[11px] text-zinc-400 font-medium">Carbos</p>
-            <p class="text-base font-bold text-amber-400 mt-0.5 tabular-nums"><span id="total-carb">0</span>g</p>
+          <div class="bg-zinc-950/60 border border-zinc-800 rounded-2xl p-2.5">
+            <div class="flex items-center justify-between text-[10px] mb-1.5">
+              <span class="text-zinc-400 font-semibold uppercase tracking-wide">Carb</span>
+              <span class="text-amber-400 font-extrabold tabular-nums"><span id="total-carb">0</span>g</span>
+            </div>
+            <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+              <div id="barra-carb" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
           </div>
-          <div class="bg-zinc-800/80 border border-zinc-700/50 rounded-2xl p-2.5">
-            <p class="text-[11px] text-zinc-400 font-medium">Grasas</p>
-            <p class="text-base font-bold text-rose-400 mt-0.5 tabular-nums"><span id="total-gras">0</span>g</p>
+          <div class="bg-zinc-950/60 border border-zinc-800 rounded-2xl p-2.5">
+            <div class="flex items-center justify-between text-[10px] mb-1.5">
+              <span class="text-zinc-400 font-semibold uppercase tracking-wide">Grasa</span>
+              <span class="text-rose-400 font-extrabold tabular-nums"><span id="total-gras">0</span>g</span>
+            </div>
+            <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+              <div id="barra-gras" class="h-full bg-rose-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Zona de carga: Cámara y Galería -->
+      <!-- Zona de carga: Subir foto del plato -->
       <section class="space-y-3">
-        <input type="file" id="input-galeria" accept="image/*" class="hidden" onchange="procesarImagen(event)" />
+        <input type="file" id="input-galeria" accept="image/*,.heic,.heif,.webp,.avif,.png,.jpg,.jpeg" class="hidden" onchange="procesarImagen(event)" />
 
-        <button onclick="document.getElementById('input-galeria').click()" class="w-full flex flex-col items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white rounded-2xl py-4 px-4 shadow-md shadow-emerald-600/20 transition text-center">
-          <i data-lucide="image" class="w-6 h-6"></i>
-          <span class="text-sm font-semibold leading-tight">Subir foto del plato</span>
-          <span class="text-[11px] text-emerald-100 font-medium">Seleccioná una imagen desde tu galería o dispositivo</span>
+        <button onclick="document.getElementById('input-galeria').click()" class="w-full flex items-center justify-between gap-3 bg-gradient-to-r from-lime-400 via-lime-400 to-emerald-400 hover:brightness-105 active:scale-[0.98] text-zinc-950 rounded-2xl py-4 px-5 shadow-lg shadow-lime-400/15 transition text-left">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-zinc-950/15 flex items-center justify-center shrink-0">
+              <i data-lucide="camera" class="w-6 h-6 text-zinc-950"></i>
+            </div>
+            <div>
+              <span class="block text-sm font-black leading-tight tracking-tight">Subir foto del plato</span>
+              <span class="block text-[11px] text-zinc-900/80 font-semibold mt-0.5">JPG, PNG, WebP o HEIC • Análisis IA</span>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-zinc-950/80 shrink-0"></i>
         </button>
 
-        <button onclick="abrirGuiaFoto()" class="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold text-zinc-600 hover:text-emerald-700 bg-zinc-100 hover:bg-emerald-50 border border-zinc-200/80 hover:border-emerald-200 rounded-xl transition active:scale-[0.98]">
-          <i data-lucide="info" class="w-4 h-4"></i>
-          <span>Ver cómo sacar foto</span>
-        </button>
+        <!-- Widget interactivo de Hidratación -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center justify-center shrink-0">
+              <i data-lucide="droplets" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-white">Hidratación de hoy</p>
+              <p class="text-[11px] text-zinc-400"><span id="agua-vasos" class="text-sky-400 font-bold">0</span> / 8 vasos (<span id="agua-litros">0.0</span>L)</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="cambiarAgua(-1)" class="w-8 h-8 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-300 hover:bg-zinc-700 font-bold flex items-center justify-center active:scale-95 transition" title="Quitar un vaso">−</button>
+            <button onclick="cambiarAgua(1)" class="w-8 h-8 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-black flex items-center justify-center shadow-xs active:scale-95 transition" title="Sumar un vaso">+</button>
+          </div>
+        </div>
 
         <!-- Probar foto de ejemplo -->
-        <div class="bg-zinc-50 border border-zinc-200/70 rounded-2xl p-3">
-          <div class="flex items-center gap-1.5 mb-2">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i>
-            <p class="text-[11px] font-semibold text-zinc-600 uppercase tracking-wide">Probar foto de ejemplo</p>
+        <div class="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-3">
+          <div class="flex items-center justify-between gap-1.5 mb-2">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-lime-400"></i>
+              <p class="text-[11px] font-bold text-zinc-300 uppercase tracking-wider">Platos rápidos (20 ejemplos)</p>
+            </div>
+            <span class="text-[10px] text-zinc-500 font-medium">Deslizá ↓</span>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="probarEjemplo('milanesa')" class="text-xs font-medium bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 text-zinc-700 border border-zinc-200 rounded-xl px-3 py-1.5 transition active:scale-95">
-              🍽️ Milanesa con papas
-            </button>
-            <button onclick="probarEjemplo('bowl')" class="text-xs font-medium bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 text-zinc-700 border border-zinc-200 rounded-xl px-3 py-1.5 transition active:scale-95">
-              🥑 Bowl de pollo y palta
-            </button>
-            <button onclick="probarEjemplo('tostadas')" class="text-xs font-medium bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 text-zinc-700 border border-zinc-200 rounded-xl px-3 py-1.5 transition active:scale-95">
-              🍳 Tostadas con huevo
-            </button>
+          <div class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
+            <button onclick="probarEjemplo('milanesa')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🍽️ Milanesa con papas</button>
+            <button onclick="probarEjemplo('bowl')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🥑 Bowl pollo y palta</button>
+            <button onclick="probarEjemplo('tostadas')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🍳 Tostadas con huevo</button>
+            <button onclick="probarEjemplo('asado')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🥩 Asado con ensalada</button>
+            <button onclick="probarEjemplo('empanadas')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🥟 3 Empanadas carne</button>
+            <button onclick="probarEjemplo('pizza')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🍕 2 Porciones pizza</button>
+            <button onclick="probarEjemplo('hamburguesa')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🍔 Hamburguesa completa</button>
+            <button onclick="probarEjemplo('sushi')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🍣 Roll de salmón (8)</button>
+            <button onclick="probarEjemplo('fideos')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🍝 Fideos con tuco</button>
+            <button onclick="probarEjemplo('cesar')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🥗 Ensalada César</button>
+            <button onclick="probarEjemplo('salmon')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🐟 Salmón con verduras</button>
+            <button onclick="probarEjemplo('tacos')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🌮 Tacos de pollo (3)</button>
+            <button onclick="probarEjemplo('yogur')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🥣 Yogur con granola</button>
+            <button onclick="probarEjemplo('avena')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🍌 Avena con banana</button>
+            <button onclick="probarEjemplo('jamonqueso')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🥪 Tostado jamón y queso</button>
+            <button onclick="probarEjemplo('licuado')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🥤 Licuado proteico</button>
+            <button onclick="probarEjemplo('medialunas')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🥐 2 Medialunas manteca</button>
+            <button onclick="probarEjemplo('tortilla')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🥘 Tortilla de papas</button>
+            <button onclick="probarEjemplo('lentejas')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🍲 Guiso de lentejas</button>
+            <button onclick="probarEjemplo('manzana')" class="text-[11px] font-medium bg-zinc-950 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-300 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition active:scale-95">🍎 Manzana y almendras</button>
           </div>
         </div>
       </section>
 
       <!-- Panel de análisis / Vista previa y Resultados -->
-      <section id="panel-analisis" class="hidden bg-white border border-zinc-200 rounded-3xl p-4 shadow-sm space-y-3.5 fade-in">
-        <div class="relative rounded-2xl overflow-hidden bg-zinc-100 h-48">
+      <section id="panel-analisis" class="hidden bg-zinc-900 border border-zinc-800 rounded-3xl p-4 shadow-xl space-y-3.5 fade-in">
+        <div class="relative rounded-2xl overflow-hidden bg-zinc-950 h-48">
           <img id="preview-img" src="" alt="Plato a analizar" class="w-full h-full object-cover" />
-          <div id="overlay-loading" class="absolute inset-0 bg-zinc-900/65 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-4 text-center">
-            <i data-lucide="loader-2" class="w-8 h-8 loader-spin text-emerald-400 mb-2"></i>
-            <p class="font-semibold text-sm">Analizando tu plato con IA...</p>
-            <p class="text-xs text-zinc-300 mt-1">Estimando porciones, calorías y macros</p>
+          <div id="overlay-loading" class="absolute inset-0 bg-zinc-950/75 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-4 text-center">
+            <i data-lucide="loader-2" class="w-8 h-8 loader-spin text-lime-400 mb-2"></i>
+            <p class="font-bold text-sm">Analizando tu plato con IA...</p>
+            <p class="text-xs text-zinc-400 mt-1">Estimando porciones, calorías y macros</p>
           </div>
         </div>
 
@@ -180,30 +245,30 @@
         <div id="resultado-actual" class="hidden space-y-3 fade-in">
           <div class="flex justify-between items-start gap-2">
             <div>
-              <h3 id="res-nombre" class="font-bold text-base text-zinc-900 leading-tight">Nombre del plato</h3>
-              <p id="res-nota" class="text-xs text-zinc-500 mt-1"></p>
+              <h3 id="res-nombre" class="font-bold text-base text-white leading-tight">Nombre del plato</h3>
+              <p id="res-nota" class="text-xs text-zinc-400 mt-1"></p>
             </div>
-            <div class="bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-extrabold px-3 py-1.5 rounded-xl text-sm whitespace-nowrap tabular-nums">
+            <div class="bg-lime-400/15 text-lime-400 border border-lime-400/30 font-extrabold px-3 py-1.5 rounded-xl text-sm whitespace-nowrap tabular-nums">
               <span id="res-kcal">0</span> kcal
             </div>
           </div>
 
           <div class="grid grid-cols-3 gap-2 text-center text-xs">
-            <div class="bg-sky-50 text-sky-700 border border-sky-100 rounded-xl py-2 font-semibold">Prot: <span id="res-prot">0</span>g</div>
-            <div class="bg-amber-50 text-amber-700 border border-amber-100 rounded-xl py-2 font-semibold">Carb: <span id="res-carb">0</span>g</div>
-            <div class="bg-rose-50 text-rose-700 border border-rose-100 rounded-xl py-2 font-semibold">Grasa: <span id="res-gras">0</span>g</div>
+            <div class="bg-sky-500/10 text-sky-400 border border-sky-500/20 rounded-xl py-2 font-bold">Prot: <span id="res-prot">0</span>g</div>
+            <div class="bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-xl py-2 font-bold">Carb: <span id="res-carb">0</span>g</div>
+            <div class="bg-rose-500/10 text-rose-400 border border-rose-500/20 rounded-xl py-2 font-bold">Grasa: <span id="res-gras">0</span>g</div>
           </div>
 
-          <div class="bg-zinc-50 border border-zinc-100 rounded-2xl p-3">
-            <p class="text-[11px] font-semibold uppercase tracking-wide text-zinc-400 mb-2">Desglose estimado</p>
-            <ul id="res-ingredientes" class="space-y-1.5 text-xs text-zinc-700"></ul>
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-2">Desglose estimado</p>
+            <ul id="res-ingredientes" class="space-y-1.5 text-xs text-zinc-300"></ul>
           </div>
 
           <div class="flex gap-2 pt-1">
-            <button onclick="guardarComidaActual()" class="flex-1 bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] text-white font-semibold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-1.5 shadow-sm">
+            <button onclick="guardarComidaActual()" class="flex-1 bg-lime-400 hover:bg-lime-300 active:scale-[0.98] text-zinc-950 font-black py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-1.5 shadow-sm">
               <i data-lucide="plus" class="w-4 h-4"></i> Sumar a mi día
             </button>
-            <button onclick="cerrarAnalisis()" class="px-4 bg-zinc-100 hover:bg-zinc-200 active:scale-[0.98] text-zinc-700 font-medium py-2.5 rounded-xl text-sm transition">
+            <button onclick="cerrarAnalisis()" class="px-4 bg-zinc-800 hover:bg-zinc-700 active:scale-[0.98] text-zinc-200 font-semibold py-2.5 rounded-xl text-sm transition">
               Descartar
             </button>
           </div>
@@ -213,8 +278,8 @@
       <!-- Historial: Comidas de hoy -->
       <section class="space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="font-bold text-zinc-900 text-base">Comidas de hoy</h2>
-          <button onclick="abrirConfirmarBorrar()" id="btn-borrar-todo" class="text-xs text-rose-600 hover:text-rose-700 hover:underline font-semibold hidden">
+          <h2 class="font-bold text-white text-base tracking-tight">Comidas de hoy</h2>
+          <button onclick="abrirConfirmarBorrar()" id="btn-borrar-todo" class="text-xs text-rose-400 hover:text-rose-300 hover:underline font-semibold hidden">
             Borrar todo
           </button>
         </div>
@@ -233,17 +298,46 @@
       <div class="flex justify-between items-center">
         <div class="flex items-center gap-2">
           <i data-lucide="sliders-horizontal" class="w-5 h-5 text-emerald-600"></i>
-          <h2 class="font-bold text-lg text-zinc-900">Configuración</h2>
+          <h2 class="font-bold text-lg text-zinc-900">Meta diaria</h2>
         </div>
         <button onclick="cerrarConfig()" class="p-1.5 rounded-full hover:bg-zinc-100 text-zinc-500">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="space-y-1.5">
-        <label class="text-xs font-semibold text-zinc-700">Meta diaria de calorías (kcal)</label>
-        <input type="number" id="input-meta-kcal" placeholder="2000" min="800" max="10000" class="w-full border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
-        <p class="text-[11px] text-zinc-500">Se usa para calcular tu progreso y calorías restantes del día.</p>
+      <!-- Display principal con botones -50 / +50 -->
+      <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 flex items-center justify-between">
+        <button onclick="ajustarMetaPaso(-50)" class="w-10 h-10 rounded-xl bg-white border border-zinc-200 hover:bg-zinc-100 text-zinc-700 font-bold text-lg transition active:scale-95">−</button>
+        <div class="text-center">
+          <span id="preview-meta-kcal" class="text-3xl font-extrabold text-zinc-900 tabular-nums">2000</span>
+          <span class="block text-[11px] font-semibold text-zinc-500">kcal / día</span>
+        </div>
+        <button onclick="ajustarMetaPaso(50)" class="w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg transition active:scale-95">+</button>
+      </div>
+
+      <!-- Slider interactivo -->
+      <input type="range" id="slider-meta-kcal" min="1000" max="4500" step="50" value="2000" oninput="sincronizarMetaDesdeSlider(this.value)" class="w-full accent-emerald-600 cursor-pointer" />
+
+      <!-- Presets rápidos -->
+      <div class="grid grid-cols-3 gap-2">
+        <button id="preset-1500" onclick="aplicarPresetMeta(1500)" class="py-2 px-2 rounded-xl border border-zinc-200 bg-white hover:bg-emerald-50 hover:border-emerald-300 text-center transition">
+          <span class="block text-xs font-bold text-zinc-800">Bajar peso</span>
+          <span class="block text-[10px] text-zinc-500">1500 kcal</span>
+        </button>
+        <button id="preset-2000" onclick="aplicarPresetMeta(2000)" class="py-2 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-center transition shadow-xs">
+          <span class="block text-xs font-bold text-zinc-800">Mantener</span>
+          <span class="block text-[10px] text-zinc-500">2000 kcal</span>
+        </button>
+        <button id="preset-2600" onclick="aplicarPresetMeta(2600)" class="py-2 px-2 rounded-xl border border-zinc-200 bg-white hover:bg-emerald-50 hover:border-emerald-300 text-center transition">
+          <span class="block text-xs font-bold text-zinc-800">Subir masa</span>
+          <span class="block text-[10px] text-zinc-500">2600 kcal</span>
+        </button>
+      </div>
+
+      <!-- Input numérico exacto -->
+      <div class="space-y-1">
+        <label class="text-[11px] font-semibold text-zinc-600">O ingresá un valor exacto:</label>
+        <input type="number" id="input-meta-kcal" placeholder="2000" min="800" max="10000" oninput="sincronizarMetaDesdeInput(this.value)" class="w-full bg-white text-zinc-900 border border-zinc-300 rounded-xl px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
       </div>
 
       <div class="flex gap-2 pt-1">
@@ -257,7 +351,7 @@
     </div>
   </div>
 
-  <!-- Modal Confirmar Borrar Todo (reemplazo de confirm()) -->
+  <!-- Modal Confirmar Borrar Todo -->
   <div id="modal-borrar" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-xs p-5 shadow-2xl space-y-4 text-center fade-in">
       <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
@@ -278,54 +372,6 @@
     </div>
   </div>
 
-  <!-- Modal Cámara en Vivo -->
-  <div id="modal-camara" class="hidden fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-between p-5">
-    <div class="w-full max-w-md flex items-center justify-between text-white">
-      <div>
-        <h3 class="font-bold text-base">Sacar foto del plato</h3>
-        <p class="text-[11px] text-zinc-400">Enfocá la comida con buena luz</p>
-      </div>
-      <button onclick="cerrarCamara()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition" title="Cerrar cámara">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-    </div>
-
-  <!-- Modal Guía: Cómo sacar una buena foto -->
-  <div id="modal-guia-foto" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4 fade-in">
-      <div class="flex justify-between items-center">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <i data-lucide="camera" class="w-4 h-4"></i>
-          </div>
-          <h2 class="font-bold text-lg text-zinc-900">Cómo sacar la foto</h2>
-        </div>
-        <button onclick="cerrarGuiaFoto()" class="p-1.5 rounded-full hover:bg-zinc-100 text-zinc-500">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <ul class="space-y-3 text-xs text-zinc-700">
-        <li class="flex items-start gap-2.5">
-          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
-          <span><b>Foto desde arriba (cenital):</b> Mantené el celular paralelo al plato para que se vean bien todos los ingredientes y las porciones.</span>
-        </li>
-        <li class="flex items-start gap-2.5">
-          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
-          <span><b>Buena iluminación:</b> Preferí luz natural o bien pareja. Evitá sombras fuertes o usar flash directo.</span>
-        </li>
-        <li class="flex items-start gap-2.5">
-          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
-          <span><b>Plato completo y enfocado:</b> Dejá un pequeño margen alrededor del plato y asegurate de que la imagen no salga movida.</span>
-        </li>
-      </ul>
-
-      <button onclick="cerrarGuiaFoto()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition shadow-sm">
-        Entendido
-      </button>
-    </div>
-  </div>
-
   <!-- Toast de notificaciones -->
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-zinc-900 text-white px-4 py-2.5 rounded-full text-xs font-medium shadow-xl z-50 flex items-center gap-2 whitespace-nowrap"></div>
 
@@ -336,10 +382,12 @@
     // Claves de almacenamiento local
     const STORAGE_KEY_META = 'caloria_meta_kcal_v2';
     const STORAGE_KEY_COMIDAS = 'caloria_comidas_v2';
+    const STORAGE_KEY_AGUA = 'caloria_agua_vasos_v2';
 
     // Estado de la app
     let metaKcal = parseInt(localStorage.getItem(STORAGE_KEY_META)) || 2000;
     let comidas = JSON.parse(localStorage.getItem(STORAGE_KEY_COMIDAS) || '[]');
+    let vasosAgua = parseInt(localStorage.getItem(STORAGE_KEY_AGUA)) || 0;
     let analisisPendiente = null;
 
     // Mostrar fecha actual en español
@@ -350,7 +398,7 @@
       month: 'long'
     });
 
-    // Helper: generar SVG data URLs bonitos para las fotos de ejemplo (sin dependencias externas que puedan fallar)
+    // Helper: generar SVG data URLs bonitos para las fotos de ejemplo
     function crearBannerEjemplo(emoji, titulo, bg1, bg2) {
       const svg = `
         <svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
@@ -368,7 +416,21 @@
       return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
     }
 
-    // Datos de ejemplo para prueba instantánea
+    // Widget de hidratación
+    function renderizarAgua() {
+      const elVasos = document.getElementById('agua-vasos');
+      const elLitros = document.getElementById('agua-litros');
+      if (elVasos) elVasos.textContent = vasosAgua;
+      if (elLitros) elLitros.textContent = (vasosAgua * 0.25).toFixed(2).replace(/\.00$/, '.0');
+    }
+
+    function cambiarAgua(delta) {
+      vasosAgua = Math.max(0, Math.min(20, vasosAgua + delta));
+      localStorage.setItem(STORAGE_KEY_AGUA, vasosAgua);
+      renderizarAgua();
+    }
+
+    // Datos de ejemplo para prueba instantánea (20 platos)
     const EJEMPLOS = {
       milanesa: {
         nombre: 'Milanesa de ternera con papas fritas',
@@ -412,6 +474,243 @@
           { item: 'Queso crema light / aceite oliva', kcal: 60 }
         ],
         imagen: crearBannerEjemplo('🍳', 'Tostadas con huevo', '#ea580c', '#c2410c')
+      },
+      asado: {
+        nombre: 'Asado de tira con ensalada mixta',
+        calorias: 690,
+        proteinas: 48,
+        carbohidratos: 14,
+        grasas: 49,
+        nota: 'Muy alto en proteínas y saciante; moderar las porciones por su contenido graso.',
+        ingredientes: [
+          { item: 'Asado de tira a la parrilla (220g)', kcal: 580 },
+          { item: 'Ensalada de lechuga, tomate y cebolla', kcal: 45 },
+          { item: 'Aceite de oliva (1 cda)', kcal: 65 }
+        ],
+        imagen: crearBannerEjemplo('🥩', 'Asado con ensalada', '#991b1b', '#7f1d1d')
+      },
+      empanadas: {
+        nombre: '3 Empanadas de carne al horno',
+        calorias: 630,
+        proteinas: 27,
+        carbohidratos: 66,
+        grasas: 28,
+        nota: 'Al horno reducen grasa frente a las fritas. Acompañalas con ensalada verde.',
+        ingredientes: [
+          { item: '3 tapas de masa horneadas', kcal: 300 },
+          { item: 'Relleno de carne picada y cebolla', kcal: 280 },
+          { item: 'Huevo duro y aceitunas', kcal: 50 }
+        ],
+        imagen: crearBannerEjemplo('🥟', '3 Empanadas de carne', '#ca8a04', '#a16207')
+      },
+      pizza: {
+        nombre: '2 Porciones de pizza de muzzarella',
+        calorias: 580,
+        proteinas: 24,
+        carbohidratos: 64,
+        grasas: 25,
+        nota: 'Clásico alto en carbohidratos simples y sodio. Ideal acompañar con agua.',
+        ingredientes: [
+          { item: 'Masa a la piedra (2 porciones)', kcal: 320 },
+          { item: 'Queso muzzarella fundido (80g)', kcal: 230 },
+          { item: 'Salsa de tomate y orégano', kcal: 30 }
+        ],
+        imagen: crearBannerEjemplo('🍕', 'Pizza de muzzarella', '#dc2626', '#991b1b')
+      },
+      hamburguesa: {
+        nombre: 'Hamburguesa completa con queso',
+        calorias: 650,
+        proteinas: 34,
+        carbohidratos: 48,
+        grasas: 35,
+        nota: 'Aporta buena proteína, pero alta en grasas saturadas y calorías.',
+        ingredientes: [
+          { item: 'Medallón de carne vacuna (150g)', kcal: 310 },
+          { item: 'Pan de hamburguesa con sésamo', kcal: 190 },
+          { item: 'Queso cheddar (1 feta)', kcal: 90 },
+          { item: 'Lechuga, tomate y aderezo', kcal: 60 }
+        ],
+        imagen: crearBannerEjemplo('🍔', 'Hamburguesa completa', '#b45309', '#78350f')
+      },
+      sushi: {
+        nombre: 'Sushi roll de salmón y palta (8 piezas)',
+        calorias: 410,
+        proteinas: 19,
+        carbohidratos: 52,
+        grasas: 14,
+        nota: 'Buen aporte de omega-3. Cuidar el exceso de salsa de soja por el sodio.',
+        ingredientes: [
+          { item: 'Arroz de sushi avinagrado', kcal: 220 },
+          { item: 'Salmón rosado fresco (80g)', kcal: 130 },
+          { item: 'Palta y queso crema light', kcal: 60 }
+        ],
+        imagen: crearBannerEjemplo('🍣', 'Roll de salmón (8)', '#0f766e', '#115e59')
+      },
+      fideos: {
+        nombre: 'Fideos con salsa de tomate (tuco)',
+        calorias: 490,
+        proteinas: 18,
+        carbohidratos: 78,
+        grasas: 11,
+        nota: 'Gran fuente de energía previa o posterior a entrenar. Sumale proteína magra si querés.',
+        ingredientes: [
+          { item: 'Pasta seca cocida (1 plato)', kcal: 330 },
+          { item: 'Salsa de tomate casera con cebolla', kcal: 100 },
+          { item: 'Queso rallado (1 cda)', kcal: 60 }
+        ],
+        imagen: crearBannerEjemplo('🍝', 'Fideos con tuco', '#e11d48', '#be123c')
+      },
+      cesar: {
+        nombre: 'Ensalada César con pollo grillado',
+        calorias: 420,
+        proteinas: 36,
+        carbohidratos: 22,
+        grasas: 21,
+        nota: 'Ligera y proteica. El aderezo César y los crutones concentran la mayoría de las grasas.',
+        ingredientes: [
+          { item: 'Pechuga de pollo grillada (140g)', kcal: 210 },
+          { item: 'Lechuga romana y crutones', kcal: 95 },
+          { item: 'Aderezo César y parmesano', kcal: 115 }
+        ],
+        imagen: crearBannerEjemplo('🥗', 'Ensalada César', '#16a34a', '#15803d')
+      },
+      salmon: {
+        nombre: 'Salmón al horno con verduras asadas',
+        calorias: 460,
+        proteinas: 35,
+        carbohidratos: 18,
+        grasas: 27,
+        nota: 'Cena ideal, rica en ácidos grasos omega-3, fibra y proteínas de alta calidad.',
+        ingredientes: [
+          { item: 'Filet de salmón al horno (160g)', kcal: 320 },
+          { item: 'Brócoli, zanahoria y zapallito', kcal: 85 },
+          { item: 'Aceite de oliva (1 cdta)', kcal: 55 }
+        ],
+        imagen: crearBannerEjemplo('🐟', 'Salmón con verduras', '#0284c7', '#0369a1')
+      },
+      tacos: {
+        nombre: '3 Tacos de pollo con pico de gallo',
+        calorias: 480,
+        proteinas: 33,
+        carbohidratos: 48,
+        grasas: 17,
+        nota: 'Equilibrados y muy sabrosos. Si usás tortillas de maíz son aún más livianos.',
+        ingredientes: [
+          { item: '3 tortillas medianas', kcal: 210 },
+          { item: 'Pollo desmenuzado condimentado (130g)', kcal: 200 },
+          { item: 'Pico de gallo y palta', kcal: 70 }
+        ],
+        imagen: crearBannerEjemplo('🌮', 'Tacos de pollo (3)', '#f59e0b', '#d97706')
+      },
+      yogur: {
+        nombre: 'Yogur griego con granola y frutos rojos',
+        calorias: 295,
+        proteinas: 17,
+        carbohidratos: 38,
+        grasas: 8,
+        nota: 'Desayuno o merienda fresca, rica en calcio, probióticos y antioxidantes.',
+        ingredientes: [
+          { item: 'Yogur griego natural (180g)', kcal: 130 },
+          { item: 'Granola crocante (30g)', kcal: 130 },
+          { item: 'Frutillas y arándanos frescos', kcal: 35 }
+        ],
+        imagen: crearBannerEjemplo('🥣', 'Yogur con granola', '#9333ea', '#7e22ce')
+      },
+      avena: {
+        nombre: 'Avena cocida con banana y canela',
+        calorias: 340,
+        proteinas: 12,
+        carbohidratos: 59,
+        grasas: 6,
+        nota: 'Energía sostenida gracias a su fibra soluble. Perfecto para arrancar el día.',
+        ingredientes: [
+          { item: 'Avena tradicional (50g)', kcal: 190 },
+          { item: 'Leche descremada (200ml)', kcal: 65 },
+          { item: '1 banana mediana en rodajas', kcal: 85 }
+        ],
+        imagen: crearBannerEjemplo('🍌', 'Avena con banana', '#eab308', '#ca8a04')
+      },
+      jamonqueso: {
+        nombre: 'Tostado de jamón y queso en pan lactal',
+        calorias: 390,
+        proteinas: 21,
+        carbohidratos: 35,
+        grasas: 18,
+        nota: 'Opción práctica y rápida. Con pan integral y queso magro bajás calorías.',
+        ingredientes: [
+          { item: '2 rebanadas de pan lactal', kcal: 160 },
+          { item: 'Queso tybo o danbo (2 fetas)', kcal: 150 },
+          { item: 'Jamón cocido natural (2 fetas)', kcal: 80 }
+        ],
+        imagen: crearBannerEjemplo('🥪', 'Tostado jamón y queso', '#d97706', '#92400e')
+      },
+      licuado: {
+        nombre: 'Licuado proteico de banana y leche',
+        calorias: 310,
+        proteinas: 28,
+        carbohidratos: 38,
+        grasas: 5,
+        nota: 'Ideal para recuperación muscular después de entrenar.',
+        ingredientes: [
+          { item: 'Proteína en polvo (1 scoop)', kcal: 120 },
+          { item: 'Leche descremada (250ml)', kcal: 85 },
+          { item: '1 banana mediana', kcal: 105 }
+        ],
+        imagen: crearBannerEjemplo('🥤', 'Licuado proteico', '#2563eb', '#1d4ed8')
+      },
+      medialunas: {
+        nombre: '2 Medialunas de manteca',
+        calorias: 380,
+        proteinas: 7,
+        carbohidratos: 46,
+        grasas: 19,
+        nota: 'Aporte rápido de energía; moderar si buscás déficit calórico.',
+        ingredientes: [
+          { item: '2 medialunas de panadería', kcal: 360 },
+          { item: 'Almíbar superficial estimado', kcal: 20 }
+        ],
+        imagen: crearBannerEjemplo('🥐', '2 Medialunas', '#d97706', '#92400e')
+      },
+      tortilla: {
+        nombre: 'Tortilla de papas (1 porción abundante)',
+        calorias: 410,
+        proteinas: 15,
+        carbohidratos: 34,
+        grasas: 24,
+        nota: 'Clásico nutritivo; si se hace al horno o con poco aceite baja bastante en calorías.',
+        ingredientes: [
+          { item: 'Papas cocidas (180g)', kcal: 155 },
+          { item: '2 huevos medianos', kcal: 145 },
+          { item: 'Cebolla y aceite de cocción', kcal: 110 }
+        ],
+        imagen: crearBannerEjemplo('🥘', 'Tortilla de papas', '#ca8a04', '#854d0e')
+      },
+      lentejas: {
+        nombre: 'Guiso de lentejas (1 plato hondo)',
+        calorias: 450,
+        proteinas: 24,
+        carbohidratos: 52,
+        grasas: 15,
+        nota: 'Excelente fuente de fibra, hierro y proteína vegetal.',
+        ingredientes: [
+          { item: 'Lentejas cocidas (180g)', kcal: 210 },
+          { item: 'Carne magra / verduras', kcal: 165 },
+          { item: 'Caldo y aceite estimado', kcal: 75 }
+        ],
+        imagen: crearBannerEjemplo('🍲', 'Guiso de lentejas', '#9a3412', '#7c2d12')
+      },
+      manzana: {
+        nombre: 'Manzana con un puñado de almendras',
+        calorias: 215,
+        proteinas: 6,
+        carbohidratos: 24,
+        grasas: 12,
+        nota: 'Colación perfecta: combina fibra con grasas saludables para dar saciedad.',
+        ingredientes: [
+          { item: '1 manzana mediana', kcal: 95 },
+          { item: 'Almendras naturales (20g)', kcal: 120 }
+        ],
+        imagen: crearBannerEjemplo('🍎', 'Manzana y almendras', '#dc2626', '#991b1b')
       }
     };
 
@@ -419,15 +718,58 @@
     let toastTimer;
     function showToast(msg) {
       const t = document.getElementById('toast');
+      if (!t) return;
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
-    // Configuración
+    function resaltarPresetActivo(val) {
+      [1500, 2000, 2600].forEach(p => {
+        const btn = document.getElementById(`preset-${p}`);
+        if (!btn) return;
+        if (p === val) {
+          btn.className = 'py-2 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-center transition shadow-xs';
+        } else {
+          btn.className = 'py-2 px-2 rounded-xl border border-zinc-200 bg-white hover:bg-emerald-50 hover:border-emerald-300 text-center transition';
+        }
+      });
+    }
+
+    function ajustarMetaPaso(delta) {
+      const actual = parseInt(document.getElementById('input-meta-kcal').value) || metaKcal;
+      const nuevo = Math.min(10000, Math.max(800, actual + delta));
+      sincronizarMetaDesdeSlider(nuevo);
+      document.getElementById('slider-meta-kcal').value = Math.min(4500, Math.max(1000, nuevo));
+    }
+
+    function sincronizarMetaDesdeSlider(val) {
+      const num = parseInt(val) || 2000;
+      document.getElementById('preview-meta-kcal').textContent = num;
+      document.getElementById('input-meta-kcal').value = num;
+      resaltarPresetActivo(num);
+    }
+
+    function sincronizarMetaDesdeInput(val) {
+      const num = parseInt(val);
+      if (num && num >= 800 && num <= 10000) {
+        document.getElementById('preview-meta-kcal').textContent = num;
+        document.getElementById('slider-meta-kcal').value = Math.min(4500, Math.max(1000, num));
+        resaltarPresetActivo(num);
+      }
+    }
+
+    function aplicarPresetMeta(val) {
+      sincronizarMetaDesdeSlider(val);
+      document.getElementById('slider-meta-kcal').value = val;
+    }
+
     function abrirConfig() {
       document.getElementById('input-meta-kcal').value = metaKcal;
+      document.getElementById('preview-meta-kcal').textContent = metaKcal;
+      document.getElementById('slider-meta-kcal').value = Math.min(4500, Math.max(1000, metaKcal));
+      resaltarPresetActivo(metaKcal);
       document.getElementById('modal-config').classList.remove('hidden');
     }
 
@@ -442,7 +784,7 @@
         localStorage.setItem(STORAGE_KEY_META, metaKcal);
         cerrarConfig();
         renderizar();
-        showToast('Configuración guardada');
+        showToast(`Meta diaria actualizada a ${metaKcal} kcal`);
       } else {
         showToast('Ingresá un valor entre 800 y 10000 kcal');
       }
@@ -490,17 +832,41 @@
       const barra = document.getElementById('barra-progreso');
       barra.style.width = pct + '%';
 
+      // Actualizar anillo circular SVG y porcentaje
+      const anillo = document.getElementById('anillo-progreso');
+      const elPct = document.getElementById('porcentaje-kcal');
+      const circunferencia = 2 * Math.PI * 32; // ~201.06
+      if (anillo) {
+        anillo.style.strokeDashoffset = circunferencia - (pct / 100) * circunferencia;
+      }
+      if (elPct) elPct.textContent = `${pct}%`;
+
+      // Actualizar mini barras de macros (objetivos orientativos según meta calorías)
+      const metaProt = Math.round((metaKcal * 0.25) / 4);
+      const metaCarb = Math.round((metaKcal * 0.45) / 4);
+      const metaGras = Math.round((metaKcal * 0.30) / 9);
+      const bProt = document.getElementById('barra-prot');
+      const bCarb = document.getElementById('barra-carb');
+      const bGras = document.getElementById('barra-gras');
+      if (bProt) bProt.style.width = Math.min(100, Math.round((totalProt / metaProt) * 100)) + '%';
+      if (bCarb) bCarb.style.width = Math.min(100, Math.round((totalCarb / metaCarb) * 100)) + '%';
+      if (bGras) bGras.style.width = Math.min(100, Math.round((totalGras / metaGras) * 100)) + '%';
+
       const restantes = Math.round(metaKcal - totalKcal);
       const badge = document.getElementById('kcal-restantes-badge');
       if (restantes >= 0) {
         badge.textContent = `Quedan ${restantes}`;
-        badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/20';
-        barra.className = 'h-full bg-emerald-500 rounded-full transition-all duration-700 ease-out';
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-lime-400/15 text-lime-400 border border-lime-400/30';
+        barra.className = 'h-full bg-gradient-to-r from-lime-400 to-emerald-400 rounded-full transition-all duration-700 ease-out';
+        if (anillo) anillo.setAttribute('stroke', '#a3e635');
       } else {
         badge.textContent = `Excedido +${Math.abs(restantes)}`;
-        badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-400 border border-rose-500/20';
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30';
         barra.className = 'h-full bg-rose-500 rounded-full transition-all duration-700 ease-out';
+        if (anillo) anillo.setAttribute('stroke', '#f43f5e');
       }
+
+      renderizarAgua();
 
       const btnBorrar = document.getElementById('btn-borrar-todo');
       const lista = document.getElementById('lista-comidas');
@@ -508,10 +874,10 @@
       if (comidas.length === 0) {
         btnBorrar.classList.add('hidden');
         lista.innerHTML = `
-          <div class="text-center py-9 bg-zinc-50 rounded-2xl border border-dashed border-zinc-200">
-            <i data-lucide="utensils" class="w-7 h-7 text-zinc-300 mx-auto mb-2"></i>
-            <p class="text-sm text-zinc-600 font-semibold">Todavía no cargaste comidas</p>
-            <p class="text-xs text-zinc-400 mt-1">Sacá una foto o probá un ejemplo arriba</p>
+          <div class="text-center py-9 bg-zinc-900/60 rounded-2xl border border-dashed border-zinc-800">
+            <i data-lucide="dumbbell" class="w-7 h-7 text-zinc-600 mx-auto mb-2"></i>
+            <p class="text-sm text-zinc-300 font-semibold">Todavía no registraste comidas</p>
+            <p class="text-xs text-zinc-500 mt-1">Subí una foto o elegí un plato arriba</p>
           </div>`;
         lucide.createIcons();
         return;
@@ -519,21 +885,21 @@
 
       btnBorrar.classList.remove('hidden');
       lista.innerHTML = comidas.map((c, idx) => `
-        <div class="flex items-center gap-3 bg-white border border-zinc-100 rounded-2xl p-3 shadow-xs hover:border-zinc-200 transition fade-in">
-          <img src="${c.imagen}" alt="${escaparHTML(c.nombre)}" class="w-16 h-16 rounded-xl object-cover bg-zinc-100 shrink-0" />
+        <div class="flex items-center gap-3 bg-zinc-900 border border-zinc-800 rounded-2xl p-3 shadow-sm hover:border-zinc-700 transition fade-in">
+          <img src="${c.imagen}" alt="${escaparHTML(c.nombre)}" class="w-16 h-16 rounded-xl object-cover bg-zinc-950 shrink-0" />
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-start gap-2">
-              <h4 class="font-semibold text-sm text-zinc-900 truncate">${escaparHTML(c.nombre)}</h4>
-              <span class="font-bold text-sm text-emerald-600 shrink-0 tabular-nums">${Math.round(c.calorias)} kcal</span>
+              <h4 class="font-semibold text-sm text-white truncate">${escaparHTML(c.nombre)}</h4>
+              <span class="font-extrabold text-sm text-lime-400 shrink-0 tabular-nums">${Math.round(c.calorias)} kcal</span>
             </div>
-            <p class="text-[11px] text-zinc-400 mt-0.5">${c.hora}</p>
-            <div class="flex gap-2.5 mt-1.5 text-[11px] text-zinc-600">
-              <span>P: <b class="text-sky-600">${Math.round(c.proteinas)}g</b></span>
-              <span>C: <b class="text-amber-600">${Math.round(c.carbohidratos)}g</b></span>
-              <span>G: <b class="text-rose-600">${Math.round(c.grasas)}g</b></span>
+            <p class="text-[11px] text-zinc-500 mt-0.5">${c.hora}</p>
+            <div class="flex gap-2.5 mt-1.5 text-[11px] text-zinc-400">
+              <span>P: <b class="text-sky-400">${Math.round(c.proteinas)}g</b></span>
+              <span>C: <b class="text-amber-400">${Math.round(c.carbohidratos)}g</b></span>
+              <span>G: <b class="text-rose-400">${Math.round(c.grasas)}g</b></span>
             </div>
           </div>
-          <button onclick="eliminarComida(${idx})" class="p-2 text-zinc-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition" title="Eliminar comida">
+          <button onclick="eliminarComida(${idx})" class="p-2 text-zinc-600 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition" title="Eliminar comida">
             <i data-lucide="trash-2" class="w-4 h-4"></i>
           </button>
         </div>
@@ -566,7 +932,7 @@
       ul.innerHTML = (data.ingredientes || []).map(ing => `
         <li class="flex justify-between items-center gap-2">
           <span class="truncate">• ${escaparHTML(ing.item)}</span>
-          <span class="font-semibold text-zinc-900 shrink-0 tabular-nums">${Math.round(ing.kcal)} kcal</span>
+          <span class="font-semibold text-zinc-100 shrink-0 tabular-nums">${Math.round(ing.kcal)} kcal</span>
         </li>
       `).join('');
 
@@ -670,16 +1036,6 @@
           delay *= 2;
         }
       }
-    }
-
-    // Modal guía de foto
-    function abrirGuiaFoto() {
-      document.getElementById('modal-guia-foto').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function cerrarGuiaFoto() {
-      document.getElementById('modal-guia-foto').classList.add('hidden');
     }
 
     // Cámara en vivo (getUserMedia con fallback al input nativo)
