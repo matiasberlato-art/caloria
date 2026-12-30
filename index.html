@@ -181,6 +181,16 @@
           <i data-lucide="chevron-right" class="w-5 h-5 text-zinc-950/80 shrink-0"></i>
         </button>
 
+        <!-- Consejo rápido para fotos HEIC / no compatibles -->
+        <div class="bg-zinc-900/70 border border-zinc-800/90 rounded-2xl px-3.5 py-2.5 flex items-start gap-2.5">
+          <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+          <div class="text-[11px] text-zinc-400 leading-relaxed">
+            <p class="font-semibold text-zinc-200 mb-0.5">¿No te toma la foto del celular?</p>
+            <p><b class="text-zinc-300">Android:</b> abrí la foto, tocá los <b>3 puntos (⋮)</b> → <b>Convertir a PNG/JPG</b> (o sacale captura).</p>
+            <p class="mt-0.5"><b class="text-zinc-300">iPhone (Apple):</b> sacale una <b>captura de pantalla</b> a la foto, o activá JPG en <i>Configuración → Cámara → Formatos → Más compatible</i>.</p>
+          </div>
+        </div>
+
         <!-- Widget interactivo de Hidratación -->
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
@@ -965,14 +975,29 @@
       if (!file) throw new Error('No se seleccionó ningún archivo.');
 
       const nombre = (file.name || '').toLowerCase();
-      const esHeic = ['image/heic', 'image/heif'].includes(file.type) || /\.hei[cf]$/.test(nombre);
-      if (esHeic && typeof heic2any === 'function') {
+      const tipo = (file.type || '').toLowerCase();
+      const esHeic =
+        tipo.includes('heic') ||
+        tipo.includes('heif') ||
+        nombre.endsWith('.heic') ||
+        nombre.endsWith('.heif');
+
+      if (esHeic) {
+        if (typeof heic2any !== 'function') {
+          throw new Error('No se cargó el conversor de fotos HEIC. Revisá tu conexión o probá con JPG.');
+        }
         try {
-          showToast('Convirtiendo foto del celular...');
-          const convertido = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.75 });
+          showToast('Convirtiendo foto HEIC del celular...');
+          const heicBlob = file.type ? file : new Blob([file], { type: 'image/heic' });
+          const convertido = await heic2any({
+            blob: heicBlob,
+            toType: 'image/jpeg',
+            quality: 0.72
+          });
           file = Array.isArray(convertido) ? convertido[0] : convertido;
-        } catch (_) {
-          // Safari u otros navegadores pueden decodificar la foto original sin conversor.
+        } catch (err) {
+          console.warn('No se pudo convertir HEIC con heic2any:', err);
+          throw new Error('No se pudo convertir esta foto HEIC en el navegador. Probá con una captura de pantalla o JPG.');
         }
       }
 
