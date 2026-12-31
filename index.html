@@ -165,13 +165,13 @@
   <div id="modal-cuenta" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cuenta-titulo">
     <section class="w-full max-w-md rounded-3xl border border-zinc-700 bg-zinc-900 p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
       <div class="flex justify-between gap-3 items-center">
-        <h2 id="cuenta-titulo" class="font-bold text-lg">Cuenta y sincronización</h2>
+        <h2 id="cuenta-titulo" class="font-bold text-lg">Iniciar sesión</h2>
         <button onclick="cerrarCuenta()" aria-label="Cerrar cuenta" class="rounded-xl border border-zinc-700 px-3 py-2 text-sm">Cerrar</button>
       </div>
       <p id="billing-status-modal" role="status" aria-live="polite" class="text-xs text-amber-300"></p>
       <p id="sync-status-modal" role="status" aria-live="polite" class="text-xs text-zinc-400"></p>
       <p id="cuenta-email" class="text-xs text-lime-400 break-all">Sin sesión</p>
-      <p class="text-xs text-zinc-400">Consultá cómo tratamos tus datos en la <a href="/privacidad.html" target="_blank" rel="noopener" class="text-lime-400 underline underline-offset-4">Política de Privacidad (abre en otra pestaña)</a>.</p>
+      <a href="/privacidad.html" target="_blank" rel="noopener" aria-label="Política de privacidad (abre en otra pestaña)" class="inline-block text-xs text-lime-400 underline underline-offset-4">Política de privacidad</a>
       <form id="cuenta-form" onsubmit="enviarCuenta(event)" class="space-y-3">
         <label class="block text-sm">Email
           <input id="auth-email" type="email" autocomplete="email" required maxlength="254" class="mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3 text-white" />
@@ -209,17 +209,21 @@
         <button type="button" onclick="salirRecuperacion()" class="rounded-xl border border-zinc-600 px-4 py-2 text-sm">Volver al ingreso</button>
       </form>
       <p id="auth-message" role="status" aria-live="polite" class="text-xs text-zinc-300">Comprobando configuración de Supabase…</p>
-      <div id="cuenta-billing" class="space-y-2">
-        <button onclick="actualizarSuscripcion()" class="w-full rounded-xl border border-zinc-600 px-3 py-2 text-sm">Verificar pago / Entrar</button>
+      <details id="cuenta-billing" class="space-y-3">
+        <summary class="cursor-pointer py-2 text-sm text-zinc-300">Suscripción y pagos</summary>
+        <button onclick="actualizarSuscripcion()" class="w-full rounded-xl border border-zinc-600 px-3 py-2 text-sm">Verificar acceso</button>
         <button onclick="cancelarSuscripcion()" class="w-full rounded-xl border border-rose-400/40 px-3 py-2 text-sm text-rose-300">Cancelar renovación</button>
-        <p class="text-[11px] text-zinc-500">Cerrar sesión no cancela los cobros. Cancelar renovación no devuelve pagos previos; mantenés el período ya pagado salvo reembolso o contracargo. Los cobros en curso pueden continuar.</p>
-      </div>
+        <p class="text-xs text-zinc-400">Cerrar sesión no cancela la suscripción. Cancelar renovación no devuelve pagos previos; mantenés el período pagado salvo reembolso o contracargo. Los cobros en curso pueden continuar.</p>
+      </details>
       <div id="cuenta-conectada" class="hidden space-y-3">
-        <p class="text-xs text-zinc-400">Los cambios se guardan con conexión. Si dos dispositivos editan a la vez, se avisa antes de sobrescribir. Al cambiar de día se abre un registro nuevo según la fecha del dispositivo.</p>
-        <button onclick="actualizarCuenta()" class="w-full rounded-xl border border-zinc-600 px-3 py-2 text-sm">Actualizar datos de mi cuenta</button>
-        <button onclick="importarLocal()" class="w-full rounded-xl border border-zinc-600 px-3 py-2 text-sm">Importar comidas y agua locales a hoy</button>
-        <p class="text-[11px] text-zinc-500">La importación es manual y solo se permite si hoy está vacío en la cuenta. El original local no se borra.</p>
-        <button onclick="salirCuenta()" class="w-full rounded-xl border border-rose-400/40 text-rose-300 px-3 py-2 text-sm">Cerrar sesión en este dispositivo</button>
+        <details id="cuenta-opciones" class="space-y-3">
+          <summary class="cursor-pointer py-2 text-sm text-zinc-300">Opciones de datos</summary>
+          <button onclick="actualizarCuenta()" class="w-full rounded-xl border border-zinc-600 px-3 py-2 text-sm">Actualizar datos</button>
+          <p class="text-xs text-zinc-400">El guardado requiere conexión. Cada día tiene su propio registro; los conflictos entre dispositivos se avisan antes de sobrescribir.</p>
+          <button onclick="importarLocal()" class="w-full rounded-xl border border-zinc-600 px-3 py-2 text-sm">Importar comidas y agua de hoy</button>
+          <p class="text-xs text-zinc-400">Solo si hoy está vacío en la cuenta. No se borra el original de este dispositivo.</p>
+        </details>
+        <button onclick="salirCuenta()" class="w-full rounded-xl border border-rose-400/40 text-rose-300 px-3 py-2 text-sm">Cerrar sesión</button>
       </div>
     </section>
   </div>

@@ -56,6 +56,11 @@ function cambiarUsuario(user) {
   document.getElementById('btn-enviar-chat').disabled = false;
   historialChat = leerLocal(claveChat(), []);
   document.getElementById('cuenta-email').textContent = user?.email || 'Sin sesión';
+  document.getElementById('cuenta-titulo').textContent = user ? 'Mi cuenta' : 'Iniciar sesión';
+  document.getElementById('auth-forgot').classList.toggle('hidden', !!user);
+  document.getElementById('cuenta-billing').open = false;
+  document.getElementById('cuenta-opciones').open = false;
+  mensajeAuth('');
   document.getElementById('cuenta-form').classList.toggle('hidden', !!user);
   document.getElementById('cuenta-conectada').classList.toggle('hidden', !user);
   if (user) aplicarEstadoCuenta({ goal: 2000, meals: [], water: 0 });
@@ -103,7 +108,7 @@ async function enviarCuenta(event) {
     if (result.error) throw result.error;
     passwordInput.value = '';
     ocultarClaves();
-    mensajeAuth(result.data.session ? 'Sesión iniciada.' : 'Revisá tu email para confirmar el registro. Después iniciá sesión.');
+    mensajeAuth(result.data.session ? '' : 'Revisá tu email para confirmar el registro. Después iniciá sesión.');
     if (result.data.session) {
       cuenta.setSession(result.data.session);
       await cuenta.refresh();
@@ -318,7 +323,7 @@ async function iniciarCuenta() {
       await cuenta.refresh();
       if (typeof actualizarSuscripcion === 'function') await actualizarSuscripcion();
     } else estadoCuenta('Iniciá sesión para usar tu cuenta y sincronizar.');
-    mensajeAuth('Usá tu email y contraseña. Tus datos se guardan separados de otras cuentas.');
+    mensajeAuth(cuenta?.user ? '' : 'Ingresá con tu email y contraseña.');
   } catch (error) {
     estadoCuenta(error.message || 'No se pudo iniciar la sincronización. Recargá para reintentar.');
     mensajeAuth('No se pudo abrir la cuenta. Revisá la configuración de Supabase o pedí un enlace nuevo si el anterior venció.');
