@@ -30,3 +30,7 @@ La función usa `gemini-3.5-flash-lite` mediante la API REST de Gemini. El naveg
 Se probó localmente el handler con solicitudes y respuestas de Gemini simuladas (sin claves reales ni consumo de API). Una prueba real de análisis requiere configurar una nueva clave válida y ejecutar la aplicación desplegada.
 
 Referencias: [Gemini generateContent](https://aistudio.google.com/api-reference/generate-content/generate-content), [modelos retirados y reemplazos](https://aistudio.google.com/docs/deprecations), [funciones Node.js en Vercel](https://vercel.com/docs/functions/runtimes/node-js).
+
+## Aplicación Android / iPhone
+
+La base móvil está en [`mobile/`](mobile/README.md). Muestra `https://caloria.com.ar/` dentro de una WebView nativa y se ejecuta como proyecto Expo independiente. No sustituye este sitio ni modifica sus APIs. Es un prototipo para pruebas, no una aplicación lista para enviar a las tiendas.
