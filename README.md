@@ -2,16 +2,25 @@
 
 Interfaz en español basada en el último HTML proporcionado, con registro/login de Supabase, comidas y agua por día, meta por cuenta, Coach y análisis de fotos con Gemini y suscripción recurrente con Mercado Pago.
 
-**Estado de implementación ≠ activación:** sin credenciales y SQL, el paywall permanece cerrado y las APIs responden con errores de configuración. No se hizo ningún cobro real durante el desarrollo.
+**Estado de implementación ≠ activación:** la prueba gratuita necesita Supabase Auth y Gemini configurados; la sincronización necesita el SQL de datos. El cobro posterior necesita además las credenciales de facturación y su SQL. No se hizo ningún cobro real durante el desarrollo.
 
 ## Precio y acceso
 
 - $12.000 ARS cada **30 días** (`frequency: 30`, `frequency_type: days`), no un mes calendario. Precio, moneda y frecuencia se fijan en el servidor.
-- Requiere registro/login por email y contraseña, confirmación del email y autorización de la suscripción en el checkout hospedado de Mercado Pago. El correo de la cuenta debe ser el mismo que el del pagador; Mercado Pago valida esa coincidencia en este flujo sin plan.
+- Para pagar después de la prueba requiere registro/login por email y contraseña, confirmación del email y autorización de la suscripción en el checkout hospedado de Mercado Pago. El correo de la cuenta debe ser el mismo que el del pagador; Mercado Pago valida esa coincidencia en este flujo sin plan.
 - `authorized` significa medio de pago autorizado: **no prueba un cobro**. El servidor verifica la suscripción y sus cobros, y consulta el pago asociado para exigir `approved`, ARS 12000 y ausencia de reembolsos. Contracargos, disputas, rechazos, pagos pendientes, fechas futuras o vencidas no conceden acceso. Un pago cubre 30 días desde su `debit_date` programada; el cobro tardío no reinicia el período.
-- La API de Gemini verifica identidad en Supabase y pago vigente **en cada solicitud**. No confía en emails/IDs proporcionados por el navegador, parámetros de retorno ni localStorage. No se envían claves del vendedor al cliente. No existe un botón demo que conceda acceso en producción.
+- La API de Gemini verifica identidad en Supabase y prueba de 24 horas o pago vigente **en cada solicitud**. No confía en emails/IDs proporcionados por el navegador, parámetros de retorno ni localStorage. No se envían claves del vendedor al cliente. No existe un botón demo que conceda acceso en producción.
 - La pantalla pública/HTML y ejemplos son recursos del navegador, no contenido cifrado. El límite efectivo protege las funciones pagas del servidor. El usuario puede seguir consultando sus propios datos de Supabase bajo RLS aunque no tenga pago vigente.
 - No se promete uso ilimitado: sujeto a disponibilidad del proveedor y uso razonable. Todavía no hay cuotas distribuidas por cuenta: configurar límites y alertas de Gemini/Vercel antes de ampliar difusión.
+
+## Prueba gratuita de 24 horas
+
+- Comienza en `created_at` de la cuenta de Supabase y vence exactamente 24 horas después (no al final del día calendario). Requiere email confirmado para usarla; confirmar el correo tarde no reinicia el plazo.
+- Una vez por cuenta, sin tarjeta ni creación de suscripción en Mercado Pago. No hay cobro ni renovación automática al vencer: el usuario debe elegir suscribirse y autorizar el checkout.
+- La fecha se obtiene en servidor desde Supabase Auth, nunca de metadata editable, query, localStorage o reloj del dispositivo. Cambiar de dispositivo o volver a iniciar sesión no reinicia el plazo. Las cuentas existentes también pueden usar lo que reste de sus primeras 24 horas.
+- Durante la prueba no se consultan Mercado Pago ni la tabla de suscripciones y no se necesita `SUPABASE_SECRET_KEY` para habilitar IA. Solo URL/publicable de Supabase, sesión confirmada y Gemini. Para comidas/agua/meta sincronizados sigue siendo necesario el SQL inicial.
+- Al vencer se vuelve al paywall y el servidor exige un pago vigente para nuevas llamadas de IA. La interfaz muestra fecha/hora de vencimiento y un temporizador la vuelve a verificar; el servidor conserva la decisión definitiva aun si se manipula el reloj del navegador.
+- Esto no evita que una persona cree varias cuentas con emails distintos. Antes de difundir ampliamente, configurar protección de registro, cuotas y alertas del proveedor. No se modifican credenciales ni se activa `BILLING_ENABLED` por agregar esta prueba.
 
 ## Configuración requerida
 
@@ -53,11 +62,11 @@ Los cobros solo se crean si **BILLING_ENABLED=true** y Vercel informa **VERCEL_E
 
 - `GET /api/config`: solo URL y clave publicable validada; 503 si falta configuración. Rechaza claves legacy/privilegiadas por seguridad.
 - `POST /api/crear-suscripcion`: Bearer de Supabase verificado por `/auth/v1/user`; crea/reutiliza checkout para esa cuenta. No acepta precio ni email arbitrarios. Reserva una fila única antes de contactar a Mercado Pago, evitando dos altas concurrentes.
-- `GET /api/estado-suscripcion`: solo la sesión autenticada; ignora email/ID de query. Consulta el registro del servidor y verifica en Mercado Pago cada vez. No guarda un permiso Pro permanente en localStorage.
+- `GET /api/estado-suscripcion`: solo la sesión autenticada; ignora email/ID/fechas de query. Si está dentro de la prueba devuelve `active: true`, `status: trial`, `trial_until` y no contacta facturación. Fuera de la prueba consulta el registro del servidor y verifica en Mercado Pago. No guarda un permiso Pro permanente en localStorage.
 - `POST /api/cancelar-suscripcion`: requiere `{ "confirm": true }` y sesión de la cuenta dueña. Cancela la renovación definitivamente. El período ya pagado se mantiene hasta vencer, salvo reembolso/contracargo; un cobro que ya esté en curso puede continuar. Cerrar sesión **no cancela** la suscripción.
-- `POST /api/generar`: exige sesión y pago. Fotos: `{ "image": "<base64 sin prefijo>", "mimeType": "image/jpeg" }` (también PNG/WebP, máximo 2 MiB decodificado, validación del formato). Coach: `{ "mode": "coach", "message": "<hasta 2000 caracteres>", "context": { "metaKcal": 2000, "totalKcal": 0, "totalProt": 0, "totalCarb": 0, "totalGras": 0, "vasosAgua": 0 } }`. Instrucciones fijadas en servidor, respuestas validadas y sin secretos ni contenido crudo del proveedor en logs.
+- `POST /api/generar`: exige sesión y prueba vigente o pago. Fotos: `{ "image": "<base64 sin prefijo>", "mimeType": "image/jpeg" }` (también PNG/WebP, máximo 2 MiB decodificado, validación del formato). Coach: `{ "mode": "coach", "message": "<hasta 2000 caracteres>", "context": { "metaKcal": 2000, "totalKcal": 0, "totalProt": 0, "totalCarb": 0, "totalGras": 0, "vasosAgua": 0 } }`. Instrucciones fijadas en servidor, respuestas validadas y sin secretos ni contenido crudo del proveedor en logs.
 
-No se implementa webhook: la decisión de acceso usa el estado **actual de las APIs** al entrar, al volver a enfocar, con **Ya pagué / Verificar pago** y en cada llamada a Gemini. No se acepta una notificación no validada como prueba de pago. Si el proveedor está caído, el acceso a Gemini se deniega; no hay permiso cacheado. El navegador puede seguir mostrando la interfaz hasta la próxima verificación, pero el servidor vuelve a verificar antes de usar Gemini.
+No se implementa webhook: la decisión de acceso usa el estado **actual de las APIs** al entrar, al volver a enfocar, con **Ya pagué / Verificar pago** y en cada llamada a Gemini. No se acepta una notificación no validada como prueba de pago. Fuera de la prueba, si el proveedor de pagos está caído, el acceso a Gemini se deniega; no hay permiso cacheado. El navegador puede seguir mostrando la interfaz hasta la próxima verificación, pero el servidor vuelve a verificar antes de usar Gemini.
 
 ### Resultados inciertos / duplicados
 
@@ -76,7 +85,7 @@ Si la creación de checkout agota el tiempo o falla después de reservar la fila
 
 ## Verificación de desarrollo
 
-Pruebas locales simuladas: precio/moneda/30 días, identidad, aislamiento por usuario, ausencia de acceso con email/URL/localStorage falsos, pago pendiente vs aprobado, reembolso, contracargo, vencimiento, cancelación, no duplicación concurrente, reserva tras timeout y bloqueo del endpoint de Gemini. No se usaron credenciales reales ni hubo cobros.
+Pruebas locales simuladas: límites exactos de 24 horas, fechas ausentes/inválidas/futuras, email confirmado y cuenta no anónima, rechazo de metadata editable y query, prueba sin credenciales de pago ni acceso a sus tablas, acceso a Gemini durante prueba y vencimiento; precio/moneda/30 días, identidad, aislamiento por usuario, ausencia de acceso con email/URL/localStorage falsos, pago pendiente vs aprobado, reembolso, contracargo, vencimiento, cancelación, no duplicación concurrente, reserva tras timeout y bloqueo del endpoint de Gemini. No se usaron credenciales reales ni hubo cobros.
 
 SQL probado en PostgreSQL local PGlite: RLS/grants de datos por cuenta y acceso a registros de facturación denegado para anon/authenticated y permitido solo al backend. DOM real con jsdom y el UMD fijado de supabase-js: paywall, ausencia de demo, modal de cuenta, estado sin configurar y regresiones de comidas/meta/agua. Las pruebas locales no verifican cuentas reales, checkout ni el proyecto Supabase alojado.
 

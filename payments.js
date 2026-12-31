@@ -2,12 +2,15 @@ let comprobandoPago = false;
 let operandoPago = false;
 let accesoPago = false;
 let versionPago = 0;
+let vencimientoPrueba = null;
+let temporizadorPrueba = null;
 
 function avisoPago(texto) {
   document.getElementById('billing-status').textContent = texto;
   document.getElementById('paywall-alerta').textContent = texto;
   document.getElementById('paywall-alerta').classList.remove('hidden');
   document.getElementById('billing-status-modal').textContent = texto;
+  document.getElementById('access-status').textContent = texto;
 }
 function mostrarAccesoPago(active) {
   accesoPago = active;
@@ -17,9 +20,11 @@ function mostrarAccesoPago(active) {
 }
 function cambioCuentaPago() {
   versionPago++;
+  clearTimeout(temporizadorPrueba);
+  vencimientoPrueba = null;
   comprobandoPago = false;
   mostrarAccesoPago(false);
-  avisoPago(cuenta?.user ? 'Verificando tu suscripción…' : 'Creá tu cuenta o iniciá sesión antes de suscribirte.');
+  avisoPago(cuenta?.user ? 'Verificando tu suscripción…' : 'Creá tu cuenta o iniciá sesión para probar 24 horas sin tarjeta.');
   if (cuenta?.user) setTimeout(() => actualizarSuscripcion(), 0);
 }
 async function cabecerasCuenta() {
@@ -44,13 +49,18 @@ async function actualizarSuscripcion() {
   try {
     const data = await apiPago('/api/estado-suscripcion');
     if (version !== versionPago) return;
+    clearTimeout(temporizadorPrueba);
+    vencimientoPrueba = data.status === 'trial' ? Date.parse(data.trial_until) : null;
     mostrarAccesoPago(data.active === true);
     if (data.active) {
-      avisoPago('Pago verificado. Acceso hasta ' + new Date(data.paid_until).toLocaleString('es-AR') + (data.status === 'cancelled' ? '. Renovación cancelada.' : '.'));
+      if (data.status === 'trial') {
+        avisoPago('Prueba gratuita activa hasta ' + new Date(data.trial_until).toLocaleString('es-AR') + '. Sin tarjeta ni cobro automático.');
+        temporizadorPrueba = setTimeout(() => { mostrarAccesoPago(false); actualizarSuscripcion(); }, Math.max(0, vencimientoPrueba - Date.now()));
+      } else avisoPago('Pago verificado. Acceso hasta ' + new Date(data.paid_until).toLocaleString('es-AR') + (data.status === 'cancelled' ? '. Renovación cancelada.' : '.'));
       cerrarCuenta();
     } else {
       const messages = {
-        none: 'No hay una suscripción. Podés suscribirte con Mercado Pago.',
+        none: 'La prueba de 24 horas desde tu registro finalizó. Para continuar, suscribite con Mercado Pago.',
         pending: 'Completá la autorización en Mercado Pago y esperá la aprobación del primer cobro. Después tocá Ya pagué.',
         authorized: 'El medio de pago está autorizado, pero todavía no se confirmó un cobro aprobado vigente. Volvé a verificar en unos minutos.',
         cancelled: 'La renovación está cancelada y no hay un período pagado vigente.',
@@ -66,6 +76,7 @@ async function actualizarSuscripcion() {
 async function iniciarSuscripcionMercadoPago() {
   if (!cuenta?.user) { abrirCuenta(); avisoPago('Primero creá tu cuenta o iniciá sesión. Usá el email de tu cuenta de Mercado Pago.'); return; }
   if (operandoPago || comprobandoPago) return;
+  if (vencimientoPrueba > Date.now()) { avisoPago('Tu prueba sigue activa. No necesitás suscribirte ni autorizar cobros ahora.'); return; }
   if (!window.confirm('Suscripción recurrente: $12.000 ARS cada 30 días. Mercado Pago pedirá tu autorización y medio de pago. Podés cancelar la renovación desde Mi cuenta. ¿Continuar?')) return;
   const version = versionPago;
   operandoPago = true;
