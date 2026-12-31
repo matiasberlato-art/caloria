@@ -2,7 +2,7 @@
 
 Aplicación Expo / React Native para **Android e iPhone**. Al abrirla, carga **https://caloria.com.ar/** dentro de la app, no en Chrome/Safari. El sitio sigue alojado en Vercel: las actualizaciones de la web se reflejan al recargar, sin copiar HTML ni cambiar sus APIs.
 
-**Estado: prototipo no publicado.** No hay APK/AAB/IPA firmado ni cuentas de tiendas vinculadas. No se modifican la web, sus cobros ni el PR existente del sitio.
+**Estado: prototipo no publicado.** No hay APK/AAB/IPA firmado ni cuentas de tiendas vinculadas. El identificador de proyecto Expo facilitado por el titular está guardado en `extra.eas.projectId`; la vinculación remota aún requiere su sesión de Expo. No se modifican la web, sus cobros ni el PR existente del sitio.
 
 ## Qué incluye
 
@@ -36,7 +36,14 @@ La configuración nativa se genera desde `app.json` (no se versionan `ios/` ni `
 Estos pasos se ejecutan desde una computadora del titular con acceso a su cuenta de Expo y a sus cuentas de desarrollador; pueden generar cargos según el servicio y plan. No se ejecutaron builds remotos en esta tarea.
 
 1. Confirmar nombre, ícono e identificadores `ar.com.caloria.app` antes de registrar la app. Son provisionales; después de publicar no conviene cambiarlos.
-2. Ejecutar `npx eas-cli@latest login` y `npx eas-cli@latest build:configure`, vinculando el proyecto a la cuenta de Expo del titular. Revisar los cambios generados y no compartir credenciales por chat.
+2. Desde esta carpeta, iniciar sesión en la computadora del titular y sincronizar la vinculación con el proyecto existente:
+
+   ```sh
+   npx eas-cli@latest login
+   npx eas-cli@latest init --id be78decb-00ff-4de7-9c7a-acc426adc73f
+   ```
+
+   Si EAS pide actualizar `slug` o `owner` para que coincidan con ese proyecto, comprobar que pertenece a la cuenta/organización correcta y aceptar. El `slug` local sigue siendo provisional: no se pudo consultar el remoto sin iniciar sesión. No crear otra app ni compartir contraseñas o tokens por chat. Después ejecutar `npx eas-cli@latest build:configure` y revisar los cambios generados.
 3. Android de pruebas: `npx eas-cli@latest build --platform android --profile preview` (APK).
 4. iPhone de pruebas: `npx eas-cli@latest build --platform ios --profile preview`. Requiere cuenta Apple Developer, firma y dispositivos registrados para distribución interna.
 5. **Solo después de completar el checklist**, generar builds de tienda con `npx eas-cli@latest build --platform all --profile production`. El perfil Android genera AAB; iOS requiere la firma de Apple. Subir posteriormente con `npx eas-cli@latest submit --platform android` y/o `--platform ios`, siguiendo la configuración de las cuentas. Un build o envío no implica aprobación ni publicación automática.
