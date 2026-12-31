@@ -628,15 +628,15 @@
 
       <!-- Presets rápidos -->
       <div class="grid grid-cols-3 gap-2">
-        <button id="preset-1500" onclick="aplicarPresetMeta(1500)" class="py-2 px-2 rounded-xl border border-zinc-700 bg-zinc-950 hover:border-lime-400/50 text-center transition">
+        <button id="preset-1500" aria-pressed="false" onclick="aplicarPresetMeta(1500)" class="py-2 px-2 rounded-xl border-2 border-zinc-700 bg-zinc-950 hover:border-lime-400/50 text-center transition">
           <span class="block text-xs font-bold text-white">Bajar peso</span>
           <span class="block text-[10px] text-zinc-400">1500 kcal</span>
         </button>
-        <button id="preset-2000" onclick="aplicarPresetMeta(2000)" class="py-2 px-2 rounded-xl border-2 border-lime-400 bg-lime-400/10 text-center transition">
+        <button id="preset-2000" aria-pressed="true" onclick="aplicarPresetMeta(2000)" class="py-2 px-2 rounded-xl border-2 border-lime-400 bg-lime-400/10 text-center transition">
           <span class="block text-xs font-bold text-white">Mantener</span>
           <span class="block text-[10px] text-lime-400">2000 kcal</span>
         </button>
-        <button id="preset-2600" onclick="aplicarPresetMeta(2600)" class="py-2 px-2 rounded-xl border border-zinc-700 bg-zinc-950 hover:border-lime-400/50 text-center transition">
+        <button id="preset-2600" aria-pressed="false" onclick="aplicarPresetMeta(2600)" class="py-2 px-2 rounded-xl border-2 border-zinc-700 bg-zinc-950 hover:border-lime-400/50 text-center transition">
           <span class="block text-xs font-bold text-white">Subir masa</span>
           <span class="block text-[10px] text-zinc-400">2600 kcal</span>
         </button>
@@ -1042,11 +1042,14 @@
       [1500, 2000, 2600].forEach(preset => {
         const btn = document.getElementById(`preset-${preset}`);
         if (!btn) return;
-        if (val === preset) {
-          btn.className = 'py-2 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-center transition shadow-xs';
+        const activo = val === preset;
+        btn.setAttribute('aria-pressed', String(activo));
+        if (activo) {
+          btn.className = 'py-2 px-2 rounded-xl border-2 border-lime-400 bg-lime-400/10 text-center transition';
         } else {
-          btn.className = 'py-2 px-2 rounded-xl border border-zinc-200 bg-white hover:bg-emerald-50 hover:border-emerald-300 text-center transition';
+          btn.className = 'py-2 px-2 rounded-xl border-2 border-zinc-700 bg-zinc-950 hover:border-lime-400/50 text-center transition';
         }
+        btn.lastElementChild.className = `block text-[10px] ${activo ? 'text-lime-400' : 'text-zinc-400'}`;
       });
     }
 
