@@ -114,6 +114,20 @@
       </div>
     </header>
 
+    <section class="mb-5 rounded-2xl border border-zinc-800 bg-zinc-900 p-4" aria-label="Cuenta y sincronización">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-sm font-bold text-white">Tu cuenta CalorIA</p>
+          <p id="sync-status" role="status" aria-live="polite" class="text-xs text-zinc-400 mt-1 break-words">Modo local · Comprobando configuración de sincronización…</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-cuenta" onclick="abrirCuenta()" class="bg-lime-400 text-zinc-950 rounded-xl px-3 py-2 text-xs font-bold">Entrar / Crear cuenta</button>
+          <button onclick="actualizarCuenta()" class="border border-zinc-700 rounded-xl px-3 py-2 text-xs font-semibold">Actualizar</button>
+        </div>
+      </div>
+      <p class="text-[11px] text-zinc-500 mt-2">Sincronizá comidas, agua de cada día y meta entre dispositivos. No se suben fotos a Supabase. El chat queda solo en este navegador. No compartas tu sesión en dispositivos públicos.</p>
+    </section>
+
     <!-- Contenido principal: Grid de 12 columnas en desktop, columna única en móvil -->
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-24 flex-1 items-start">
 
@@ -512,6 +526,36 @@
     </div>
   </div>
 
+  <div id="modal-cuenta" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cuenta-titulo">
+    <section class="w-full max-w-md rounded-3xl border border-zinc-700 bg-zinc-900 p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
+      <div class="flex justify-between gap-3 items-center">
+        <h2 id="cuenta-titulo" class="font-bold text-lg">Cuenta y sincronización</h2>
+        <button onclick="cerrarCuenta()" aria-label="Cerrar cuenta" class="rounded-xl border border-zinc-700 px-3 py-2 text-sm">Cerrar</button>
+      </div>
+      <p id="sync-status-modal" role="status" aria-live="polite" class="text-xs text-zinc-400"></p>
+      <p id="cuenta-email" class="text-xs text-lime-400 break-all">Sin sesión</p>
+      <form id="cuenta-form" onsubmit="enviarCuenta(event)" class="space-y-3">
+        <label class="block text-sm">Email
+          <input id="auth-email" type="email" autocomplete="email" required maxlength="254" class="mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3 text-white" />
+        </label>
+        <label class="block text-sm">Contraseña (mínimo 8 caracteres)
+          <input id="auth-password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" class="mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3 text-white" />
+        </label>
+        <div class="flex flex-wrap gap-2">
+          <button data-auth-submit disabled type="submit" value="login" class="disabled:opacity-40 rounded-xl px-4 py-2 bg-lime-400 font-bold text-zinc-950">Iniciar sesión</button>
+          <button data-auth-submit disabled type="submit" value="signup" class="disabled:opacity-40 rounded-xl px-4 py-2 border border-zinc-600">Crear cuenta</button>
+        </div>
+      </form>
+      <p id="auth-message" role="status" aria-live="polite" class="text-xs text-zinc-300">Comprobando configuración de Supabase…</p>
+      <div id="cuenta-conectada" class="hidden space-y-3">
+        <p class="text-xs text-zinc-400">Los cambios se guardan con conexión. Si dos dispositivos editan a la vez, se avisa antes de sobrescribir. Al cambiar de día se abre un registro nuevo según la fecha del dispositivo.</p>
+        <button onclick="importarLocal()" class="w-full rounded-xl border border-zinc-600 px-3 py-2 text-sm">Importar comidas y agua locales a hoy</button>
+        <p class="text-[11px] text-zinc-500">La importación es manual y solo se permite si hoy está vacío en la cuenta. El original local no se borra.</p>
+        <button onclick="salirCuenta()" class="w-full rounded-xl border border-rose-400/40 text-rose-300 px-3 py-2 text-sm">Cerrar sesión en este dispositivo</button>
+      </div>
+    </section>
+  </div>
+
   <!-- Toast de notificaciones -->
   <div id="toast" class="max-w-[calc(100vw-2rem)] text-center hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-zinc-900 border border-zinc-700 text-white px-4 py-2.5 rounded-full text-xs font-medium shadow-xl z-50 flex items-center gap-2 whitespace-normal"></div>
 
@@ -532,6 +576,8 @@
     let historialChat = JSON.parse(localStorage.getItem(STORAGE_KEY_CHAT) || '[]');
     let analisisPendiente = null;
     let enviandoChat = false;
+    let versionChat = 0;
+    let guardandoComida = false;
 
     // Mostrar fecha actual en español
     const hoy = new Date();
@@ -567,10 +613,8 @@
       if (elLitros) elLitros.textContent = (vasosAgua * 0.25).toFixed(2).replace(/\.00$/, '.0');
     }
 
-    function cambiarAgua(delta) {
-      vasosAgua = Math.max(0, Math.min(20, vasosAgua + delta));
-      localStorage.setItem(STORAGE_KEY_AGUA, vasosAgua);
-      renderizarAgua();
+    async function cambiarAgua(delta) {
+      await persistirCambio('day', { meals: comidas, water: Math.max(0, Math.min(20, vasosAgua + delta)) });
     }
 
     // Datos de ejemplo para prueba instantánea (20 platos)
@@ -1028,11 +1072,10 @@
       document.getElementById('modal-config').classList.add('hidden');
     }
 
-    function guardarConfig() {
+    async function guardarConfig() {
       const nuevaMeta = parseInt(document.getElementById('input-meta-kcal').value);
       if (nuevaMeta && nuevaMeta >= 800 && nuevaMeta <= 10000) {
-        metaKcal = nuevaMeta;
-        localStorage.setItem(STORAGE_KEY_META, metaKcal);
+        if (!await persistirCambio('profile', { goal: nuevaMeta })) return;
         cerrarConfig();
         renderizar();
         showToast(`Meta diaria actualizada a ${metaKcal} kcal`);
@@ -1050,9 +1093,8 @@
       document.getElementById('modal-borrar').classList.add('hidden');
     }
 
-    function confirmarLimpiarDia() {
-      comidas = [];
-      localStorage.setItem(STORAGE_KEY_COMIDAS, JSON.stringify(comidas));
+    async function confirmarLimpiarDia() {
+      if (!await persistirCambio('day', { meals: [], water: vasosAgua })) return;
       cerrarConfirmarBorrar();
       renderizar();
       showToast('Se borraron todas las comidas de hoy');
@@ -1156,9 +1198,8 @@
       lucide.createIcons();
     }
 
-    function eliminarComida(idx) {
-      comidas.splice(idx, 1);
-      localStorage.setItem(STORAGE_KEY_COMIDAS, JSON.stringify(comidas));
+    async function eliminarComida(idx) {
+      if (!await persistirCambio('day', { meals: comidas.filter((_, i) => i !== idx), water: vasosAgua })) return;
       renderizar();
       showToast('Comida eliminada');
     }
@@ -1199,12 +1240,15 @@
       document.getElementById('resultado-actual').classList.add('hidden');
       document.getElementById('panel-analisis').scrollIntoView({ behavior: 'smooth', block: 'center' });
 
+      const miVersion = versionChat;
       setTimeout(() => {
+        if (miVersion !== versionChat) return;
         mostrarResultado(ejemplo);
       }, 250);
     }
 
     async function procesarImagen(event) {
+      const miVersion = versionChat;
       const file = event.target.files?.[0];
       event.target.value = '';
       if (!file) return;
@@ -1214,6 +1258,7 @@
         if (!dataUrl) {
           throw new Error('No se pudo leer la imagen seleccionada.');
         }
+        if (miVersion !== versionChat) return;
         await analizarDataUrl(dataUrl);
       } catch (err) {
         const mensaje = err instanceof Error ? err.message : 'No se pudo cargar la imagen. Probá con otra foto.';
@@ -1223,6 +1268,7 @@
     }
 
     async function analizarDataUrl(dataUrl) {
+      const miVersion = versionChat;
       if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.includes(',')) {
         showToast('No se pudo leer la imagen seleccionada. Probá con otra foto.');
         return;
@@ -1290,22 +1336,28 @@
           throw new Error('La respuesta del servidor no incluyó los datos nutricionales esperados.');
         }
 
+        if (miVersion !== versionChat) return;
         mostrarResultado({ ...parsed, imagen: dataUrl });
       } catch (err) {
+        if (miVersion !== versionChat) return;
         console.error('Error en /api/generar:', err);
         cerrarAnalisis();
         showToast(err.message || 'No se pudo analizar la foto. Intentá nuevamente.');
       }
     }
 
-    function guardarComidaActual() {
-      if (!analisisPendiente) return;
-      comidas.unshift(analisisPendiente);
-      localStorage.setItem(STORAGE_KEY_COMIDAS, JSON.stringify(comidas));
-      analisisPendiente = null;
-      cerrarAnalisis();
-      renderizar();
-      showToast('¡Comida sumada a tu día!');
+    async function guardarComidaActual() {
+      if (!analisisPendiente || guardandoComida) return;
+      const pendiente = analisisPendiente;
+      const miVersion = versionChat;
+      guardandoComida = true;
+      try {
+        if (!await persistirCambio('day', { meals: [pendiente, ...comidas], water: vasosAgua })) return;
+        if (miVersion !== versionChat) return;
+        if (analisisPendiente === pendiente) cerrarAnalisis();
+        renderizar();
+        showToast('¡Comida sumada a tu día!');
+      } finally { guardandoComida = false; }
     }
 
     function cerrarAnalisis() {
@@ -1361,7 +1413,7 @@
           rol: 'ia',
           texto: `¡Hola! Soy tu **Coach CalorIA** 💪\n\n${estadoTexto}\n\nLas calorías quemadas son orientativas; no reemplazo a un profesional de salud.\n\nTocá una de las ocasiones de arriba o escribime qué tiempo y lugar tenés para armarte una **rutina paso a paso**, calcular cuántas **calorías quemarías** y darte **consejos de alimentación**.`
         });
-        localStorage.setItem(STORAGE_KEY_CHAT, JSON.stringify(historialChat));
+        localStorage.setItem(claveChat(), JSON.stringify(historialChat));
       }
     }
 
@@ -1408,7 +1460,7 @@
     function limpiarChatIA() {
       if (enviandoChat) return;
       historialChat = [];
-      localStorage.removeItem(STORAGE_KEY_CHAT);
+      localStorage.removeItem(claveChat());
       renderizarChat();
       showToast('Historial del chat reiniciado');
     }
@@ -1585,8 +1637,9 @@ ${consejoAgua}
         return;
       }
       enviandoChat = true;
+      const miVersionChat = versionChat;
       historialChat.push({ rol: 'usuario', texto: textoUsuario });
-      localStorage.setItem(STORAGE_KEY_CHAT, JSON.stringify(historialChat));
+      localStorage.setItem(claveChat(), JSON.stringify(historialChat));
       renderizarChat();
 
       const typing = document.getElementById('chat-typing');
@@ -1625,14 +1678,17 @@ ${consejoAgua}
           if (!respuestaIA.trim()) throw new Error('Respuesta vacía del Coach');
         }
 
+        if (miVersionChat !== versionChat) return;
         historialChat.push({ rol: 'ia', texto: respuestaIA });
-        localStorage.setItem(STORAGE_KEY_CHAT, JSON.stringify(historialChat));
+        localStorage.setItem(claveChat(), JSON.stringify(historialChat));
       } catch (err) {
+        if (miVersionChat !== versionChat) return;
         console.warn('Usando motor local de respaldo para Coach IA:', err);
         const respaldo = '**Modo local: no se pudo conectar con la IA.** Estas son sugerencias generales predefinidas, no una respuesta de Gemini.\n\n' + generarRespuestaCoachLocal(textoUsuario);
         historialChat.push({ rol: 'ia', texto: respaldo });
-        localStorage.setItem(STORAGE_KEY_CHAT, JSON.stringify(historialChat));
+        localStorage.setItem(claveChat(), JSON.stringify(historialChat));
       } finally {
+        if (miVersionChat !== versionChat) return;
         enviandoChat = false;
         if (typing) typing.classList.add('hidden');
         if (btnEnviar) btnEnviar.disabled = false;
@@ -1644,5 +1700,8 @@ ${consejoAgua}
     // Render inicial
     renderizar();
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+  <script src="/sync.js"></script>
+  <script src="/account.js"></script>
 </body>
 </html>
