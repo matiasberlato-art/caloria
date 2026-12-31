@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Política de Privacidad de CalorIA: datos personales, proveedores y derechos de los usuarios." />
+  <title>Política de Privacidad | CalorIA</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #09090b; color: #e4e4e7; font: 1rem/1.75 system-ui, sans-serif; }
+    main { max-width: 52rem; margin: auto; padding: 2rem 1.25rem 4rem; overflow-wrap: anywhere; }
+    a { color: #bef264; text-underline-offset: .2em; }
+    a:focus-visible { outline: 2px solid #bef264; outline-offset: 4px; }
+    h1, h2 { line-height: 1.3; color: #fafafa; }
+    h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); margin-top: 1.5rem; }
+    h2 { font-size: 1.3rem; margin-top: 2rem; }
+    li { margin-bottom: .6rem; }
+    .date { color: #a1a1aa; font-size: .9rem; }
+    .notice { padding: 1rem; border: 1px solid #3f3f46; border-radius: 1rem; background: #18181b; }
+    footer { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #3f3f46; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Navegación"><a href="/">← Volver a CalorIA</a></nav>
+    <h1>Política de Privacidad</h1>
+    <p class="date">Última actualización: 31 de diciembre de 2026</p>
+    <p>En CalorIA valoramos tu privacidad y nos comprometemos a proteger tus datos personales. Esta Política de Privacidad describe qué información recopilamos, cómo la utilizamos, con qué servicios externos la compartimos y cuáles son tus derechos conforme a la Ley N.º 25.326 de Protección de Datos Personales de la República Argentina.</p>
+
+    <h2>1. Responsable del tratamiento</h2>
+    <ul>
+      <li><strong>Aplicación:</strong> CalorIA (Contador de Calorías con IA y Coach Fitness).</li>
+      <li><strong>Titular / Responsable:</strong> Luma Old Argentina S.R.L.</li>
+      <li><strong>Domicilio:</strong> Adrogué, Provincia de Buenos Aires, Argentina.</li>
+      <li><strong>Correo de contacto:</strong> <a href="mailto:soportecaloria@gmail.com">soportecaloria@gmail.com</a>.</li>
+    </ul>
+
+    <h2>2. Datos que recopilamos</h2>
+    <p>Para brindarte el servicio, tratamos las siguientes categorías de datos:</p>
+    <ul>
+      <li><strong>Datos de cuenta y autenticación:</strong> correo electrónico, identificador único de usuario, fechas de creación y confirmación de la cuenta, y datos de sesión. Supabase Auth gestiona la contraseña y su verificación; no almacenamos contraseñas en texto plano en la base de datos de la aplicación.</li>
+      <li><strong>Datos de suscripción y facturación:</strong> guardamos el identificador de usuario, una referencia de vinculación, el identificador de suscripción de Mercado Pago y la fecha de creación del registro. Consultamos a Mercado Pago el estado de la suscripción, los cobros y pagos asociados, sus fechas y el período de acceso vigente. La prueba gratuita se calcula a partir de la fecha de creación de la cuenta. No almacenamos datos de tarjetas de crédito, débito ni credenciales bancarias.</li>
+      <li><strong>Imágenes de alimentos y consultas al Coach IA:</strong> las fotografías de platos que subís para estimar calorías y macronutrientes, y los mensajes que enviás al Coach junto con un resumen de calorías, macronutrientes, meta y consumo de agua, para ofrecer respuestas contextualizadas.</li>
+      <li><strong>Datos de seguimiento:</strong> cuando iniciás sesión, se guardan en Supabase tu meta de calorías y, por fecha, nombres y valores nutricionales de las comidas, hora y consumo de agua. Estos datos se sincronizan entre dispositivos con tu cuenta. Las fotos no se suben a esa base de datos.</li>
+      <li><strong>Datos locales en tu dispositivo:</strong> el navegador conserva la sesión y puede conservar registros locales de comidas, fotos, metas y agua de usos anteriores sin sesión. El historial del Coach se guarda localmente, separado por cuenta. La importación de comidas y agua locales a la cuenta requiere una acción y confirmación tuyas.</li>
+    </ul>
+
+    <h2>3. Finalidad del tratamiento</h2>
+    <p>Utilizamos tus datos para:</p>
+    <ul>
+      <li>Crear y administrar tu cuenta, confirmar tu correo, recuperar la contraseña y mantener tu sesión activa.</li>
+      <li>Guardar y sincronizar tus registros de comidas, meta e hidratación entre dispositivos.</li>
+      <li>Gestionar el cobro, renovación, suspensión o baja de CalorIA Pro y verificar el período de prueba o acceso pagado.</li>
+      <li>Procesar fotografías y consultas mediante inteligencia artificial para devolver estimaciones nutricionales, rutinas orientativas y sugerencias generales.</li>
+      <li>Prevenir abusos técnicos, fraudes o accesos no autorizados.</li>
+    </ul>
+    <p>Luma Old Argentina S.R.L. no vende, alquila ni cede tus datos personales a terceros con fines publicitarios.</p>
+
+    <h2>4. Servicios de terceros que utilizamos</h2>
+    <ul>
+      <li><strong>Supabase (Auth y Base de Datos):</strong> gestiona registro, ingreso, confirmación de correo, recuperación de contraseña y sesión, además del almacenamiento de tu meta, seguimiento diario y vinculación de suscripción.</li>
+      <li><strong>Mercado Pago:</strong> procesa los pagos recurrentes y permite consultar o cancelar la suscripción. La autorización y los datos del medio de pago se gestionan directamente en Mercado Pago bajo sus políticas de privacidad y seguridad.</li>
+      <li><strong>Google Gemini API:</strong> procesa las imágenes y consultas del Coach para generar estimaciones y sugerencias. Las fotos se comprimen para el análisis solicitado; la aplicación no las guarda en una base de datos propia del servidor ni las incluye en sus logs. El procesamiento y conservación por parte de Google están sujetos a las condiciones del servicio del proveedor.</li>
+      <li><strong>Vercel:</strong> aloja la interfaz y los endpoints del servidor. Puede tratar datos técnicos de las solicitudes, como ruta, fecha, estado y datos de conexión, para operar y proteger el servicio.</li>
+      <li><strong>Recursos de interfaz de terceros:</strong> la aplicación carga estilos, iconos, fuentes y bibliotecas desde servicios externos como Google Fonts, Tailwind, unpkg y jsDelivr. Al solicitarlos, el navegador establece conexiones con esos proveedores, que pueden recibir datos técnicos de conexión.</li>
+    </ul>
+
+    <h2>5. Aviso sobre salud y estimaciones nutricionales</h2>
+    <p class="notice">Las calorías, macronutrientes, rutinas y recomendaciones generadas por la inteligencia artificial de CalorIA tienen carácter estrictamente orientativo y educativo. No constituyen diagnóstico médico, prescripción nutricional ni reemplazan la consulta con un profesional de la salud, médico o nutricionista matriculado.</p>
+
+    <h2>6. Seguridad de los datos</h2>
+    <p>Implementamos medidas técnicas razonables para proteger tu información, incluyendo comunicaciones cifradas mediante HTTPS, políticas de seguridad a nivel de fila (Row Level Security) para limitar los datos de seguimiento a la cuenta correspondiente, y claves de servidor fuera del código enviado al navegador. Los registros de vinculación de suscripciones no tienen permisos de lectura o escritura para los clientes de la aplicación.</p>
+    <p>Ningún sistema es infalible. Evitá compartir tu sesión o usar dispositivos públicos para información personal; cerrar sesión no elimina automáticamente el historial local del chat.</p>
+
+    <h2>7. Derechos del usuario (Ley 25.326)</h2>
+    <p>Como titular de tus datos personales, tenés derecho a:</p>
+    <ul>
+      <li>Acceder a los datos que guardamos sobre tu cuenta.</li>
+      <li>Rectificar o actualizar información inexacta.</li>
+      <li>Solicitar la eliminación de tu cuenta y tus datos asociados en cualquier momento.</li>
+      <li>Dar de baja tu suscripción recurrente desde las opciones de cancelación de CalorIA, desde tu cuenta de Mercado Pago o contactándonos.</li>
+    </ul>
+    <p>Para ejercer estos derechos, escribinos a <a href="mailto:soportecaloria@gmail.com">soportecaloria@gmail.com</a> indicando el correo con el que te registraste. No envíes contraseñas, datos de tarjeta ni claves de acceso. La eliminación de la cuenta se solicita por este medio; no hay un botón de borrado automático en la app.</p>
+    <p>Cerrar sesión o borrar datos locales no cancela la suscripción. Para detener renovaciones, utilizá la opción de cancelación correspondiente. Los registros locales se administran desde la aplicación o el navegador del dispositivo; una solicitud sobre datos alojados en el servidor no borra automáticamente las copias locales de otros dispositivos.</p>
+    <p>En cumplimiento de la Ley N.º 25.326, se informa que la Agencia de Acceso a la Información Pública (AAIP), en su carácter de Órgano de Control, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
+    <footer><a href="/">Volver a CalorIA</a> · <a href="mailto:soportecaloria@gmail.com">Contacto de privacidad</a></footer>
+  </main>
+</body>
+</html>
