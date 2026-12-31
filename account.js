@@ -20,12 +20,14 @@ function claveChat() { return cuenta?.user ? `${STORAGE_KEY_CHAT}:${cuenta.user.
 
 function aplicarEstadoCuenta({ goal, meals, water }) {
   document.getElementById('fecha-hoy').textContent = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('fecha-hoy-desktop').textContent = document.getElementById('fecha-hoy').textContent;
   metaKcal = goal;
   comidas = meals.map(c => ({ ...c, imagen: c.imagen || crearBannerEjemplo('🍽️', 'Comida guardada', '#3f3f46', '#18181b') }));
   vasosAgua = water;
   renderizar();
 }
 function cambiarUsuario(user) {
+  if (typeof cambioCuentaPago === 'function') cambioCuentaPago();
   versionChat++;
   enviandoChat = false;
   analisisPendiente = null;
@@ -141,7 +143,10 @@ async function iniciarCuenta() {
     const { data, error } = await clienteSupabase.auth.getSession();
     if (error) throw new Error('No se pudo recuperar la sesión. Revisá la conexión.');
     cuenta.setSession(data.session);
-    if (data.session) await cuenta.refresh();
+    if (data.session) {
+      await cuenta.refresh();
+      if (typeof actualizarSuscripcion === 'function') await actualizarSuscripcion();
+    }
     else estadoCuenta('Modo local: iniciá sesión para sincronizar entre dispositivos.');
     document.querySelectorAll('[data-auth-submit]').forEach(button => { button.disabled = false; });
     mensajeAuth('Usá tu email y contraseña. Tus datos se guardan separados de otras cuentas.');

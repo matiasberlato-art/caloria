@@ -1,62 +1,83 @@
-# CalorIA
+# CalorIA Pro
 
-Contador de calorías en español. `index.html` contiene la interfaz y `api/generar.js` implementa `POST /api/generar` como una función Node.js de Vercel, sin dependencias adicionales.
+Interfaz en español basada en el último HTML proporcionado, con registro/login de Supabase, comidas y agua por día, meta por cuenta, Coach y análisis de fotos con Gemini y suscripción recurrente con Mercado Pago.
 
-## Configuración
+**Estado de implementación ≠ activación:** sin credenciales y SQL, el paywall permanece cerrado y las APIs responden con errores de configuración. No se hizo ningún cobro real durante el desarrollo.
 
-1. Creá una clave de Gemini en Google AI Studio. Si una clave fue compartida en un chat o publicada, revocala y generá otra.
-2. En el proyecto de Vercel, abrí **Environment Variables** y agregá `GEMINI_API_KEY` como **Secret** para los entornos donde usarás el análisis (Production y Preview). No pongas la clave en el HTML, GitHub ni mensajes.
-3. Desplegá el commit que incluye la función. Si guardás o cambiás la variable después, necesitás un nuevo despliegue para que se aplique.
+## Precio y acceso
 
-La función usa `gemini-3.5-flash-lite` mediante la API REST de Gemini. El navegador envía una imagen a `/api/generar`; solo el servidor llama a Google usando la variable. Las fotos se envían a Google para procesarlas. No se registran fotos, claves ni respuestas crudas del proveedor en los logs de la función. El Coach envía a Gemini la consulta y un resumen de kcal, macros, objetivo y vasos de agua, sin fotos ni historial de comidas/chat. Sin sesión, las comidas se guardan en el navegador. Con sesión, sus valores nutricionales se guardan en Supabase bajo el usuario y fecha local; las fotos no se suben a Supabase.
+- $12.000 ARS cada **30 días** (`frequency: 30`, `frequency_type: days`), no un mes calendario. Precio, moneda y frecuencia se fijan en el servidor.
+- Requiere registro/login por email y contraseña, confirmación del email y autorización de la suscripción en el checkout hospedado de Mercado Pago. El correo de la cuenta debe ser el mismo que el del pagador; Mercado Pago valida esa coincidencia en este flujo sin plan.
+- `authorized` significa medio de pago autorizado: **no prueba un cobro**. El servidor verifica la suscripción y sus cobros, y consulta el pago asociado para exigir `approved`, ARS 12000 y ausencia de reembolsos. Contracargos, disputas, rechazos, pagos pendientes, fechas futuras o vencidas no conceden acceso. Un pago cubre 30 días desde su `debit_date` programada; el cobro tardío no reinicia el período.
+- La API de Gemini verifica identidad en Supabase y pago vigente **en cada solicitud**. No confía en emails/IDs proporcionados por el navegador, parámetros de retorno ni localStorage. No se envían claves del vendedor al cliente. No existe un botón demo que conceda acceso en producción.
+- La pantalla pública/HTML y ejemplos son recursos del navegador, no contenido cifrado. El límite efectivo protege las funciones pagas del servidor. El usuario puede seguir consultando sus propios datos de Supabase bajo RLS aunque no tenga pago vigente.
+- No se promete uso ilimitado: sujeto a disponibilidad del proveedor y uso razonable. Todavía no hay cuotas distribuidas por cuenta: configurar límites y alertas de Gemini/Vercel antes de ampliar difusión.
 
-## Contrato de la API
+## Configuración requerida
 
-- Solo acepta `POST` con `Content-Type: application/json`.
-- Cuerpo: `{ "image": "<imagen en base64 sin prefijo data:>", "mimeType": "image/jpeg" }`. También admite PNG y WebP. Máximo 2 MiB una vez decodificada.
-- El servidor establece el prompt; no utiliza instrucciones arbitrarias enviadas por el cliente.
-- Coach: `{ "mode": "coach", "message": "<consulta de hasta 2000 caracteres>", "context": { "metaKcal": 2000, "totalKcal": 0, "totalProt": 0, "totalCarb": 0, "totalGras": 0, "vasosAgua": 0 } }`. Devuelve `{ "text": "..." }`. El servidor establece las instrucciones del Coach; no acepta prompts arbitrarios.
-- Para fotos devuelve `nombre`, `calorias`, `proteinas`, `carbohidratos`, `grasas`, `nota` e `ingredientes` (`item`, `kcal`).
-- Errores JSON: 400 entrada inválida, 403 petición de navegador de otro sitio, 405 método incorrecto, 413 imagen demasiado grande, 415 tipo de contenido incorrecto, 422 no se reconoce comida, 429 cuota de Gemini, 502 error del proveedor o respuesta inválida, 503 clave sin configurar y 504 tiempo agotado.
+### 1. Supabase
 
-## Límites y seguridad
+En el proyecto Supabase:
 
-- Los resultados son estimaciones, no mediciones ni consejo médico.
-- **El endpoint es público y no implementa autenticación ni un límite distribuido de peticiones.** Las comprobaciones de formato y origen no impiden el consumo por clientes directos. Antes de compartirlo ampliamente, configurá cuotas y alertas en Google y protección contra abuso/autenticación según el uso previsto. Las llamadas pueden generar cargos en Google y Vercel.
-- La interfaz del archivo adjunto usa dos columnas en escritorio y una en móvil, con Coach IA. Si Gemini no está disponible, el chat identifica explícitamente las sugerencias locales predefinidas. El chat no reemplaza asesoramiento profesional ni produce estimaciones personalizadas de gasto energético.
-- Supabase es opcional hasta completar la configuración indicada abajo. Con sesión iniciada se sincronizan comidas, hidratación diaria y meta; el chat queda en almacenamiento local separado por cuenta. Sin sesión se conserva el modo local anterior.
-- La interfaz usa el diseño oscuro de CalorIA, con anillo de progreso, hidratación, 20 platos de ejemplo y ajustes de meta. Conserva las comidas y la meta ya guardadas en este navegador. Las fotos se seleccionan desde el dispositivo y se comprimen a JPEG. Para HEIC/HEIF se convierte con heic2any 0.0.4; si falta o falla el conversor, se indica exportar como JPG o PNG.
-- La interfaz carga Tailwind, Lucide, heic2any y supabase-js 2.121.0 desde CDN y requiere conexión a internet.
+1. Ejecutá **una vez y en orden** en **SQL Editor**:
+   - `supabase/migrations/202612310001_caloria_sync.sql` (comidas, agua, meta y RLS).
+   - `supabase/migrations/202612310002_caloria_billing.sql` (registro de suscripciones solo para backend).
+   Si ya ejecutaste la primera, no la repitas; ejecutá solo la segunda. Son migraciones transaccionales, no borran tablas ajenas y fallan si esas tablas ya existen.
+2. En **Connect** o **Settings > API Keys**, obtené una clave **publishable** y una **secret**. La publicable va al navegador; la secret se usa **solo en servidor** para registrar la vinculación entre cuenta y suscripción. Nunca uses una clave con privilegios como variable `NEXT_PUBLIC_*`.
+3. En **URL Configuration**, fijá **Site URL** y **Redirect URLs** a la URL exacta de producción terminada en `/`. Mantené la confirmación de email habilitada. Para otra instalación, ajustá la URL y `APP_URL` de forma coherente.
 
-## Verificación
+### 2. Variables de Vercel
 
-Se probó localmente el handler con solicitudes y respuestas de Gemini simuladas (sin claves reales ni consumo de API). Una prueba real de análisis requiere configurar una nueva clave válida y ejecutar la aplicación desplegada.
+En el proyecto, **Environment Variables**. El propietario carga los valores directamente allí, nunca en un chat, archivo HTML ni Git:
 
-Referencias: [Gemini generateContent](https://aistudio.google.com/api-reference/generate-content/generate-content), [modelos retirados y reemplazos](https://aistudio.google.com/docs/deprecations), [funciones Node.js en Vercel](https://vercel.com/docs/functions/runtimes/node-js).
+| Nombre | Tipo / entorno | Uso |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Config, Production (y Preview para UI/Auth) | URL del proyecto Supabase; ya configurada en la instalación actual |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clave publicable, Production/Preview apropiados | `sb_publishable_…`; única clave que expone `/api/config` |
+| `SUPABASE_SECRET_KEY` | **Secret**, Production | `sb_secret_…`; acceso administrativo del backend al registro de suscripciones |
+| `MERCADOPAGO_ACCESS_TOKEN` | **Secret**, Production | Access Token de la aplicación de la cuenta vendedora; no requiere Public Key porque se usa checkout hospedado |
+| `GEMINI_API_KEY` | **Secret**, Production | Ya configurada; solo se usa en servidor |
+| `BILLING_ENABLED` | Config, Production | Debe ser `true` para crear suscripciones; ausente significa deshabilitado. Habilitar deliberadamente después de configurar y probar |
+| `APP_URL` | Config opcional | Origen HTTPS fijo; por defecto `https://calorias-mu-three.vercel.app`. No se toma del Host ni del cliente |
 
+Los cobros solo se crean si **BILLING_ENABLED=true** y Vercel informa **VERCEL_ENV=production**. Una preview no crea suscripciones. No copiar credenciales reales de cobro a Preview. Cambiar variables exige **redesplegar**. Las APIs no permiten extraer secretos.
 
-## Activar Supabase (email y contraseña)
+### 3. Credenciales y prueba de Mercado Pago
 
-El HTML estático obtiene únicamente la URL y una **publishable key** desde `GET /api/config`. El endpoint responde 503 mientras falta configuración; el modo local sigue funcionando. No acepta claves legacy ni privilegiadas para evitar exponer `service_role` por error.
+- En la aplicación del vendedor, abrí **Credenciales**, seleccioná **Producción**, activá el ambiente y copiá el **Access Token** directamente a la variable de Vercel indicada. Solo las credenciales de tu cuenta vendedora real deben usarse para cobrar a clientes reales.
+- **Suscripciones tiene un procedimiento especial de pruebas:** usar dos cuentas de prueba del mismo país. Se usan las credenciales de producción de la **cuenta vendedora de prueba**, no las de tu cuenta real. En un proyecto/entorno de pruebas aislado (despliegue Production con su propia base, dominio y APP_URL), cargar ese token, habilitar BILLING_ENABLED y usar comprador/tarjeta de prueba en el checkout. No confundir una prueba con habilitar cobros reales en esta instalación.
+- Después de probar registro/confirmación, checkout, primer pago, retorno, verificación, renovación, rechazo, cancelación y vencimiento, cargar el token del vendedor real en Production, habilitar los cobros y redesplegar.
+- Crear una suscripción no cobra desde el servidor sin autorización del pagador: se crea `pending` y se redirige al `init_point` validado de Mercado Pago. No se recopilan datos de tarjeta en CalorIA.
 
-1. En tu proyecto Supabase, ejecutá una vez `supabase/migrations/202612310001_caloria_sync.sql` en **SQL Editor**. Crea `caloria_profiles` (meta) y `caloria_days` (comidas y agua por fecha), grants mínimos y RLS de lectura/escritura por `auth.uid()`. No ejecutes la migración de nuevo si las tablas ya existen: es transaccional, no modifica tablas ajenas ni datos existentes.
-2. En **Connect**, copiá la clave **publishable** (`sb_publishable_...`). No uses `sb_secret_...`, `service_role` ni la contraseña de la base de datos.
-3. En Vercel, proyecto → **Environment Variables**, cargá personalmente `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `NEXT_PUBLIC_SUPABASE_URL` para los entornos elegidos. La clave publicable está diseñada para llegar al navegador; su seguridad depende de RLS, no de ocultarla. Ninguna clave debe pegarse en el chat o en Git.
-4. En **URL Configuration** de Supabase, configurá **Site URL** y **Redirect URLs** con la URL exacta de producción terminada en `/`. Si usás una preview para confirmar correos, agregá su URL exacta por separado. Mantené la confirmación de email habilitada (por defecto). El registro indica revisar el correo antes de iniciar sesión.
-5. Redesplegá después de cargar las variables. Ingresá en dos dispositivos con la misma cuenta, guardá una comida, agua y una meta, y tocá **Actualizar** en el otro. Repetí con una segunda cuenta para verificar el aislamiento en tu instancia real.
+## APIs y verificación en vivo
 
-### Comportamiento y límites
+- `GET /api/config`: solo URL y clave publicable validada; 503 si falta configuración. Rechaza claves legacy/privilegiadas por seguridad.
+- `POST /api/crear-suscripcion`: Bearer de Supabase verificado por `/auth/v1/user`; crea/reutiliza checkout para esa cuenta. No acepta precio ni email arbitrarios. Reserva una fila única antes de contactar a Mercado Pago, evitando dos altas concurrentes.
+- `GET /api/estado-suscripcion`: solo la sesión autenticada; ignora email/ID de query. Consulta el registro del servidor y verifica en Mercado Pago cada vez. No guarda un permiso Pro permanente en localStorage.
+- `POST /api/cancelar-suscripcion`: requiere `{ "confirm": true }` y sesión de la cuenta dueña. Cancela la renovación definitivamente. El período ya pagado se mantiene hasta vencer, salvo reembolso/contracargo; un cobro que ya esté en curso puede continuar. Cerrar sesión **no cancela** la suscripción.
+- `POST /api/generar`: exige sesión y pago. Fotos: `{ "image": "<base64 sin prefijo>", "mimeType": "image/jpeg" }` (también PNG/WebP, máximo 2 MiB decodificado, validación del formato). Coach: `{ "mode": "coach", "message": "<hasta 2000 caracteres>", "context": { "metaKcal": 2000, "totalKcal": 0, "totalProt": 0, "totalCarb": 0, "totalGras": 0, "vasosAgua": 0 } }`. Instrucciones fijadas en servidor, respuestas validadas y sin secretos ni contenido crudo del proveedor en logs.
 
-- No hay importación automática de datos de invitado. **Importar comidas y agua locales a hoy** requiere confirmar que te pertenecen y corresponden a hoy; solo se permite si el día de la cuenta está vacío. No borra el original. La meta se configura por separado.
-- Se sincronizan nombre, hora y valores nutricionales, **no fotos ni chat**. Las comidas en la nube muestran una imagen genérica. El chat se mantiene en este dispositivo bajo una clave local por cuenta y no se sube a Supabase (aunque las consultas se envían a Gemini para responder).
-- La meta es global por usuario. Comidas y agua corresponden a la fecha local del dispositivo; mantener zona horaria y reloj correctos. Los días previos se conservan en la base, pero todavía no hay pantalla de historial diario.
-- Con sesión iniciada se necesita conexión para guardar. No hay cola offline: si falla, se informa que no se pudo confirmar; **Actualizar** trae la verdad del servidor antes de reintentar. Sin sesión sigue disponible el modo local, sin sincronización.
-- Los cambios de otro dispositivo se cargan al volver a enfocar la página o con **Actualizar**, no con Realtime. Cada escritura compara una versión; si cambió, se carga el estado actual y se pide repetir el cambio, evitando sobrescrituras silenciosas.
-- El registro/login usan Supabase Auth (`signUp`, `signInWithPassword`); las contraseñas no se guardan por la aplicación. El SDK conserva la sesión en este navegador. **Cerrar sesión en este dispositivo** limpia la sesión y la vista de cuenta, no borra datos en Supabase ni el historial de chat local. No usar equipos públicos/compartidos para datos sensibles.
-- No se agregó recuperación de contraseña, borrado de cuenta ni pantalla de días anteriores. El endpoint de Gemini conserva su alcance público anterior; este cambio no agrega autenticación a ese endpoint.
+No se implementa webhook: la decisión de acceso usa el estado **actual de las APIs** al entrar, al volver a enfocar, con **Ya pagué / Verificar pago** y en cada llamada a Gemini. No se acepta una notificación no validada como prueba de pago. Si el proveedor está caído, el acceso a Gemini se deniega; no hay permiso cacheado. El navegador puede seguir mostrando la interfaz hasta la próxima verificación, pero el servidor vuelve a verificar antes de usar Gemini.
 
-### Verificación de esta integración
+### Resultados inciertos / duplicados
 
-Se verificaron localmente carga/guardado con cliente simulado, concurrencia de dos dispositivos, conflicto de versión, caída de red, cambio de día, separación de cuentas, descarte de solicitudes antiguas, importación explícita, registro/confirmación/login/logout con SDK simulado y regresión del modo local. El SQL se ejecutó en PostgreSQL local (PGlite) con roles `anon`/`authenticated`: se comprobaron permisos propios y rechazo de lectura/escritura de otra cuenta, de reasignación de dueño y de acceso anónimo en ambas tablas. Esto **no verifica** tu proyecto alojado: requiere ejecutar el SQL, cargar la clave y probar con dos usuarios reales.
+Si la creación de checkout agota el tiempo o falla después de reservar la fila, **no se intenta crear otra suscripción automáticamente**. Se informa revisión requerida. El administrador debe consultar en Mercado Pago la `reference` guardada y conciliar con la suscripción realmente creada antes de cambiar la fila. No borrar la reserva ni volver a suscribirse sin verificar: podría producir cobros duplicados. Un checkout pendiente se reutiliza; una suscripción activa/pausada no se duplica. Tras cancelar, no se permite volver a suscribirse hasta finalizar el período pagado.
 
-Fuentes: [Supabase Auth con contraseña](https://supabase.com/docs/guides/auth/passwords), [claves publicables](https://supabase.com/docs/guides/getting-started/api-keys), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [URLs de retorno](https://supabase.com/docs/guides/auth/redirect-urls).
+## Datos y privacidad
+
+- Meta global por usuario; comidas/agua por fecha local del dispositivo. Días previos quedan en la base, todavía sin pantalla de historial diario.
+- RLS permite solo datos de la propia cuenta en `caloria_profiles` y `caloria_days`; el cliente no tiene ningún permiso en `caloria_subscriptions`. La secret key del backend omite RLS: mantenerla fuera del navegador y rotarla si se expone.
+- No se suben fotos a Supabase; se sincronizan nombre, hora y valores nutricionales. Se muestran imágenes genéricas al cargar de la nube. El chat se mantiene local y separado por usuario.
+- Fotos y consultas/resumen nutricional sí se envían a Google para responder mediante Gemini. Los resultados son orientativos y no reemplazan asesoramiento profesional.
+- No se importan automáticamente datos de invitado. La importación de comidas/agua locales a un día vacío exige confirmación; conserva el original y no importa fotos. La meta se configura por separado.
+- Guardar en cuenta requiere conexión. Al volver a enfocar o tocar Actualizar se cargan cambios; no hay Realtime ni cola offline. Se comparan versiones para evitar sobrescrituras silenciosas entre dispositivos.
+- El SDK mantiene la sesión en el navegador. Cerrar sesión limpia la vista, pero no borra datos en la nube ni el historial local. Evitar equipos públicos/compartidos.
+- Sin recuperación de contraseña, borrado de cuenta, reembolsos administrativos, historial contable ni webhook en esta versión. La dependencia de búsquedas en vivo limita escala/latencia; se requiere una cola de notificaciones y conciliación para ampliar el servicio. Los recursos externos de UI se cargan desde CDN.
+
+## Verificación de desarrollo
+
+Pruebas locales simuladas: precio/moneda/30 días, identidad, aislamiento por usuario, ausencia de acceso con email/URL/localStorage falsos, pago pendiente vs aprobado, reembolso, contracargo, vencimiento, cancelación, no duplicación concurrente, reserva tras timeout y bloqueo del endpoint de Gemini. No se usaron credenciales reales ni hubo cobros.
+
+SQL probado en PostgreSQL local PGlite: RLS/grants de datos por cuenta y acceso a registros de facturación denegado para anon/authenticated y permitido solo al backend. DOM real con jsdom y el UMD fijado de supabase-js: paywall, ausencia de demo, modal de cuenta, estado sin configurar y regresiones de comidas/meta/agua. Las pruebas locales no verifican cuentas reales, checkout ni el proyecto Supabase alojado.
+
+Fuentes: [crear suscripción](https://www.mercadopago.com.ar/developers/es/reference/online-payments/subscriptions/create-preapproval/post), [buscar cobros](https://www.mercadopago.com.ar/developers/es/reference/online-payments/subscriptions/authorized-payment-search/get), [gestión/cancelación](https://www.mercadopago.com.ar/developers/es/docs/subscriptions/subscription-management), [pruebas de suscripciones](https://www.mercadopago.com.ar/developers/es/docs/subscriptions/integration-test/payment-approval), [Supabase Auth](https://supabase.com/docs/guides/auth/passwords), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [API keys](https://supabase.com/docs/guides/getting-started/api-keys).

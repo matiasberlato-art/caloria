@@ -1,3 +1,4 @@
+const { requirePaid, failure } = require('../lib/billing');
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MODEL = 'gemini-3.5-flash-lite';
 const PROMPT = 'Estimá las calorías y macronutrientes de la comida visible en esta foto. ' +
@@ -108,6 +109,7 @@ module.exports = async function handler(req, res) {
   if ((req.headers['content-type'] || '').split(';')[0].trim().toLowerCase() !== 'application/json') {
     return res.status(415).json({ error: 'Enviá la imagen como application/json.' });
   }
+  try { await requirePaid(req); } catch (error) { return failure(res, error); }
   let body;
   try {
     body = req.body;
