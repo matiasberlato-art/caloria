@@ -216,6 +216,7 @@
       </div>
       <div id="cuenta-conectada" class="hidden space-y-3">
         <p class="text-xs text-zinc-400">Los cambios se guardan con conexión. Si dos dispositivos editan a la vez, se avisa antes de sobrescribir. Al cambiar de día se abre un registro nuevo según la fecha del dispositivo.</p>
+        <button onclick="actualizarCuenta()" class="w-full rounded-xl border border-zinc-600 px-3 py-2 text-sm">Actualizar datos de mi cuenta</button>
         <button onclick="importarLocal()" class="w-full rounded-xl border border-zinc-600 px-3 py-2 text-sm">Importar comidas y agua locales a hoy</button>
         <p class="text-[11px] text-zinc-500">La importación es manual y solo se permite si hoy está vacío en la cuenta. El original local no se borra.</p>
         <button onclick="salirCuenta()" class="w-full rounded-xl border border-rose-400/40 text-rose-300 px-3 py-2 text-sm">Cerrar sesión en este dispositivo</button>
@@ -279,19 +280,17 @@
       </div>
     </header>
 
-    <section class="mb-5 rounded-2xl border border-zinc-800 bg-zinc-900 p-4" aria-label="Cuenta y sincronización">
+    <section class="mx-4 sm:mx-6 lg:mx-8 mt-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-4" aria-labelledby="historial-titulo">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0">
-          <p class="text-sm font-bold text-white">Tu cuenta CalorIA</p>
+          <h2 id="historial-titulo" class="text-sm font-bold text-white">Historial del día</h2>
+          <p class="text-xs text-zinc-400 mt-1">Tus comidas, calorías, nutrientes y agua en una imagen.</p>
           <p id="access-status" role="status" aria-live="polite" class="text-xs text-lime-400 mt-1"></p>
-          <p id="sync-status" role="status" aria-live="polite" class="text-xs text-zinc-400 mt-1 break-words">Modo local · Comprobando configuración de sincronización…</p>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="btn-cuenta" onclick="abrirCuenta()" class="bg-lime-400 text-zinc-950 rounded-xl px-3 py-2 text-xs font-bold">Entrar / Crear cuenta</button>
-          <button onclick="actualizarCuenta()" class="border border-zinc-700 rounded-xl px-3 py-2 text-xs font-semibold">Actualizar</button>
-        </div>
+        <button id="btn-historial" onclick="descargarHistorialDia()" class="inline-flex items-center justify-center gap-2 bg-lime-400 hover:bg-lime-300 text-zinc-950 rounded-xl px-4 py-3 text-sm font-bold disabled:opacity-50">
+          <i data-lucide="image-down" class="w-4 h-4" aria-hidden="true"></i> Descargar historial
+        </button>
       </div>
-      <p class="text-[11px] text-zinc-500 mt-2">Sincronizá comidas, agua de cada día y meta entre dispositivos. No se suben fotos a Supabase. El chat queda solo en este navegador. No compartas tu sesión en dispositivos públicos.</p>
     </section>
 
     <!-- Main Grid: 12 columnas en desktop, 1 columna fluida en móvil -->
@@ -678,6 +677,18 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <div id="modal-historial" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="historial-modal-titulo">
+    <section class="w-full max-w-lg rounded-3xl border border-zinc-700 bg-zinc-900 p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="historial-modal-titulo" class="font-bold text-lg" tabindex="-1">Guardar historial del día</h2>
+        <button onclick="cerrarHistorial()" class="rounded-xl border border-zinc-700 px-3 py-2 text-sm">Cerrar</button>
+      </div>
+      <p class="text-xs text-zinc-400">Descargá el PNG en tu PC o celular. Si tu dispositivo lo permite, usá Compartir para guardarlo en Fotos o Galería. Solo incluye los datos que estás viendo; no incluye tu email ni el chat.</p>
+      <p id="historial-estado" role="status" aria-live="polite" class="text-xs text-lime-400"></p>
+      <div id="historial-imagenes" class="space-y-5"></div>
+    </section>
   </div>
 
   <!-- Toast de notificaciones -->
@@ -1838,6 +1849,7 @@ ${consejoAgua}
     </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
   <script src="/sync.js"></script>
+  <script src="/historial.js"></script>
   <script src="/account.js"></script>
   <script src="/payments.js"></script>
 </body>

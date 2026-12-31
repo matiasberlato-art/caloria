@@ -65,7 +65,7 @@
         this.day = day;
         this.ready = true;
         this.callbacks.state({ goal, meals, water });
-        this.status('Sincronizado. Usá Actualizar para traer cambios de otro dispositivo.');
+        this.status('Sincronizado.');
         return true;
       } catch (error) {
         if (epoch === this.epoch) {

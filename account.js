@@ -15,7 +15,6 @@ const esperaSesionRecuperacion = new Promise(resolve => { avisarSesionRecuperaci
 
 
 function estadoCuenta(texto) {
-  document.getElementById('sync-status').textContent = texto;
   document.getElementById('sync-status-modal').textContent = texto;
 }
 function mensajeAuth(texto) {
@@ -42,6 +41,7 @@ function aplicarEstadoCuenta({ goal, meals, water }) {
   renderizar();
 }
 function cambiarUsuario(user) {
+  cerrarHistorial(false);
   if (typeof cambioCuentaPago === 'function') cambioCuentaPago();
   versionChat++;
   enviandoChat = false;
@@ -58,7 +58,6 @@ function cambiarUsuario(user) {
   document.getElementById('cuenta-email').textContent = user?.email || 'Sin sesión';
   document.getElementById('cuenta-form').classList.toggle('hidden', !!user);
   document.getElementById('cuenta-conectada').classList.toggle('hidden', !user);
-  document.getElementById('btn-cuenta').textContent = user ? 'Mi cuenta' : 'Entrar / Crear cuenta';
   if (user) aplicarEstadoCuenta({ goal: 2000, meals: [], water: 0 });
   else aplicarEstadoCuenta({
     goal: leerLocal(STORAGE_KEY_META, 2000),

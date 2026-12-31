@@ -81,6 +81,14 @@ No se implementa webhook: la decisión de acceso usa el estado **actual de las A
 
 Si la creación de checkout agota el tiempo o falla después de reservar la fila, **no se intenta crear otra suscripción automáticamente**. Se informa revisión requerida. El administrador debe consultar en Mercado Pago la `reference` guardada y conciliar con la suscripción realmente creada antes de cambiar la fila. No borrar la reserva ni volver a suscribirse sin verificar: podría producir cobros duplicados. Un checkout pendiente se reutiliza; una suscripción activa/pausada no se duplica. Tras cancelar, no se permite volver a suscribirse hasta finalizar el período pagado.
 
+## Historial del día en imagen
+
+El botón **Descargar historial** reemplaza el aviso de sincronización del panel. Abre una vista previa con descarga PNG de la fecha local, comidas y horarios, calorías, macronutrientes, objetivo y agua actualmente visibles. Genera la imagen en el navegador, sin subir datos ni incluir email, chat o fotos. Más de 10 comidas se reparten en imágenes numeradas con los totales del día en cada una. No consulta días anteriores.
+
+En PC se usa la descarga del navegador. En móviles compatibles también aparece **Compartir / Guardar en Fotos**; la posibilidad de guardar en Galería/Fotos depende del sistema y sus destinos de compartir. No se puede forzar esa carpeta desde la web. La sincronización sigue activa; el estado y la actualización manual quedan en **Mi cuenta**.
+
+Comprobación local con DOM y codificador PNG: día vacío, totales, nombres largos/Unicode, 100 comidas paginadas sin recorte, enlaces de descarga, compartir simulado (éxito/cancelación/error), limpieza de imágenes, teclado y fallo del codificador. No se verificó el guardado en una galería móvil real. La vista desplegada requiere una cuenta con prueba o pago vigente; no hay cuenta de pruebas ni bypass de aplicación documentado.
+
 ## Datos y privacidad
 
 - Meta global por usuario; comidas/agua por fecha local del dispositivo. Días previos quedan en la base, todavía sin pantalla de historial diario.
