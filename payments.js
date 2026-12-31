@@ -42,6 +42,7 @@ async function apiPago(path, method = 'GET', body) {
   return data;
 }
 async function actualizarSuscripcion() {
+  if (typeof flujoAuthBloqueado !== 'undefined' && flujoAuthBloqueado) return;
   if (!cuenta?.user) { abrirCuenta(); avisoPago('Primero iniciá sesión y confirmá tu email.'); return; }
   if (comprobandoPago || operandoPago) return;
   const version = versionPago;

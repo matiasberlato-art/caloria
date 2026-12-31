@@ -174,16 +174,40 @@
         <label class="block text-sm">Email
           <input id="auth-email" type="email" autocomplete="email" required maxlength="254" class="mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3 text-white" />
         </label>
-        <label class="block text-sm">Contraseña (mínimo 8 caracteres)
-          <input id="auth-password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" class="mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3 text-white" />
-        </label>
+        <div>
+          <label for="auth-password" class="block text-sm">Contraseña (mínimo 8 caracteres)</label>
+          <div class="relative mt-1">
+            <input id="auth-password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3 pr-12 text-white" />
+            <button type="button" data-password-toggle="auth-password" onclick="alternarClave(this)" aria-label="Mostrar contraseña" aria-pressed="false" class="absolute right-1 top-1 p-2.5 rounded-lg hover:bg-zinc-800"><i data-lucide="eye" class="w-5 h-5" aria-hidden="true"></i></button>
+          </div>
+        </div>
         <div class="flex flex-wrap gap-2">
           <button data-auth-submit disabled type="submit" value="login" class="disabled:opacity-40 rounded-xl px-4 py-2 bg-lime-400 font-bold text-zinc-950">Iniciar sesión</button>
           <button data-auth-submit disabled type="submit" value="signup" class="disabled:opacity-40 rounded-xl px-4 py-2 border border-zinc-600">Crear cuenta</button>
         </div>
       </form>
+      <button id="auth-forgot" type="button" onclick="recuperarClave()" class="text-sm text-lime-400 underline underline-offset-4">Olvidé mi contraseña</button>
+      <form id="recovery-form" onsubmit="guardarNuevaClave(event)" class="hidden space-y-3">
+        <p class="text-xs text-zinc-300">Elegí una nueva contraseña para tu cuenta. Después volverás al ingreso con email y contraseña.</p>
+        <div>
+          <label for="recovery-password" class="block text-sm">Nueva contraseña (mínimo 8 caracteres)</label>
+          <div class="relative mt-1">
+            <input id="recovery-password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3 pr-12 text-white" />
+            <button type="button" data-password-toggle="recovery-password" onclick="alternarClave(this)" aria-label="Mostrar contraseña" aria-pressed="false" class="absolute right-1 top-1 p-2.5 rounded-lg hover:bg-zinc-800"><i data-lucide="eye" class="w-5 h-5" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div>
+          <label for="recovery-confirm" class="block text-sm">Repetir nueva contraseña</label>
+          <div class="relative mt-1">
+            <input id="recovery-confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="128" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3 pr-12 text-white" />
+            <button type="button" data-password-toggle="recovery-confirm" onclick="alternarClave(this)" aria-label="Mostrar contraseña" aria-pressed="false" class="absolute right-1 top-1 p-2.5 rounded-lg hover:bg-zinc-800"><i data-lucide="eye" class="w-5 h-5" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <button id="recovery-save" type="submit" class="rounded-xl bg-lime-400 text-zinc-950 px-4 py-2 font-bold disabled:opacity-40">Guardar nueva contraseña</button>
+        <button type="button" onclick="salirRecuperacion()" class="rounded-xl border border-zinc-600 px-4 py-2 text-sm">Volver al ingreso</button>
+      </form>
       <p id="auth-message" role="status" aria-live="polite" class="text-xs text-zinc-300">Comprobando configuración de Supabase…</p>
-      <div class="space-y-2">
+      <div id="cuenta-billing" class="space-y-2">
         <button onclick="actualizarSuscripcion()" class="w-full rounded-xl border border-zinc-600 px-3 py-2 text-sm">Verificar pago / Entrar</button>
         <button onclick="cancelarSuscripcion()" class="w-full rounded-xl border border-rose-400/40 px-3 py-2 text-sm text-rose-300">Cancelar renovación</button>
         <p class="text-[11px] text-zinc-500">Cerrar sesión no cancela los cobros. Cancelar renovación no devuelve pagos previos; mantenés el período ya pagado salvo reembolso o contracargo. Los cobros en curso pueden continuar.</p>
