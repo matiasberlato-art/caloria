@@ -11,12 +11,12 @@
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #f4f4f5;
-      color: #18181b;
+      background-color: #09090b;
+      color: #f4f4f5;
       -webkit-tap-highlight-color: transparent;
     }
     .loader-spin {
@@ -33,301 +33,685 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    /* Custom scrollbar for desktop preview */
+    .typing-dot {
+      animation: typingPulse 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingPulse {
+      0%, 80%, 100% { transform: scale(0.75); opacity: 0.4; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+    /* Custom scrollbar */
     ::-webkit-scrollbar {
-      width: 5px;
+      width: 6px;
+      height: 6px;
     }
     ::-webkit-scrollbar-track {
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #e4e4e7;
+      background: #27272a;
       border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-start sm:py-6">
+<body class="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col overflow-x-hidden">
 
-  <!-- Contenedor principal estilo App móvil centrada -->
-  <div class="w-full max-w-md bg-white min-h-screen sm:min-h-[820px] sm:rounded-[2.25rem] sm:shadow-2xl sm:border sm:border-zinc-200/80 flex flex-col relative overflow-hidden">
+  <!-- ===================================================================== -->
+  <!-- 1. PREPANTALLA / PAYWALL (CalorIA Pro)                                -->
+  <!-- ===================================================================== -->
+  <div id="pantalla-paywall" class="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 bg-zinc-950 relative overflow-hidden">
+    <!-- Glows decorativos -->
+    <div class="absolute -top-28 -right-24 w-96 h-96 bg-lime-400/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-28 -left-24 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-    <!-- Header -->
-    <header class="flex items-center justify-between px-5 pt-6 pb-4 bg-white/95 backdrop-blur-md sticky top-0 z-20 border-b border-zinc-100">
-      <div class="flex flex-col items-start">
-        <!-- Logo SVG caloriA -->
-        <svg viewBox="0 0 245 64" class="h-8 w-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="caloriA">
+    <div class="w-full max-w-md bg-zinc-900/95 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/70 relative z-10 fade-in space-y-6">
+      <!-- Logo SVG caloriA -->
+      <div class="flex flex-col items-center text-center">
+        <svg viewBox="0 0 245 64" class="h-10 w-auto mb-3" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="caloriA">
           <defs>
-            <linearGradient id="caloriaGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#ef3b36" />
-              <stop offset="50%" stop-color="#ff7a18" />
-              <stop offset="100%" stop-color="#ffb800" />
+            <linearGradient id="caloriaGradPaywall" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#a3e635" />
+              <stop offset="50%" stop-color="#22c55e" />
+              <stop offset="100%" stop-color="#10b981" />
             </linearGradient>
           </defs>
-          <!-- Texto "cal" -->
-          <text x="0" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="#1e2430" letter-spacing="-1.5">cal</text>
-          <!-- Letra "o" con llama interior -->
+          <text x="0" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="#ffffff" letter-spacing="-1.5">cal</text>
           <g transform="translate(76, 17)">
-            <circle cx="17.5" cy="18.5" r="17.5" fill="#1e2430" />
-            <path d="M17.5 6.5 C19.5 11, 24 14.5, 24 20.5 C24 24.5, 21.1 27.5, 17.5 27.5 C13.9 27.5, 11 24.5, 11 20.5 C11 17.5, 12.6 15.2, 14 13.8 C14 16, 15.3 17, 16.5 17 C16.2 13, 16 9.5, 17.5 6.5 Z" fill="#ffffff" />
+            <circle cx="17.5" cy="18.5" r="17.5" fill="#27272a" stroke="#a3e635" stroke-width="2" />
+            <path d="M17.5 6.5 C19.5 11, 24 14.5, 24 20.5 C24 24.5, 21.1 27.5, 17.5 27.5 C13.9 27.5, 11 24.5, 11 20.5 C11 17.5, 12.6 15.2, 14 13.8 C14 16, 15.3 17, 16.5 17 C16.2 13, 16 9.5, 17.5 6.5 Z" fill="#a3e635" />
           </g>
-          <!-- Letra "r" -->
-          <text x="114" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="#1e2430" letter-spacing="-1.5">r</text>
-          <!-- Letra "i" con llama como punto en degradado -->
-          <rect x="140" y="21" width="11" height="31" rx="2" fill="url(#caloriaGrad)" />
-          <path d="M148 2 C152 7, 154 11, 151 15.5 C148.5 19, 143 19.5, 140.5 16 C138.5 13, 140 9, 143 6.5 C143 9, 144.5 10, 146 9.5 C147.5 7, 147.5 4.5, 148 2 Z" fill="url(#caloriaGrad)" />
-          <!-- Letra "A" en degradado -->
-          <text x="155" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="url(#caloriaGrad)" letter-spacing="-1">A</text>
+          <text x="114" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="#ffffff" letter-spacing="-1.5">r</text>
+          <rect x="140" y="21" width="11" height="31" rx="2" fill="url(#caloriaGradPaywall)" />
+          <path d="M148 2 C152 7, 154 11, 151 15.5 C148.5 19, 143 19.5, 140.5 16 C138.5 13, 140 9, 143 6.5 C143 9, 144.5 10, 146 9.5 C147.5 7, 147.5 4.5, 148 2 Z" fill="url(#caloriaGradPaywall)" />
+          <text x="155" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="url(#caloriaGradPaywall)" letter-spacing="-1">A</text>
         </svg>
-        <p class="text-[11px] font-medium text-zinc-500 mt-0.5 capitalize" id="fecha-hoy">Hoy</p>
+
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lime-400/15 text-lime-400 border border-lime-400/30 text-[10px] font-black uppercase tracking-widest mb-2">
+          <i data-lucide="crown" class="w-3.5 h-3.5"></i> Acceso exclusivo
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">CalorIA Pro</h1>
+        <p class="text-xs sm:text-sm text-zinc-400 mt-1">Estimaciones nutricionales y rutinas generales con IA. No reemplaza asesoramiento profesional.</p>
       </div>
-      <button onclick="abrirConfig()" class="p-2.5 rounded-full hover:bg-zinc-100 active:scale-95 text-zinc-600 transition" title="Configuración">
-        <i data-lucide="settings" class="w-5 h-5"></i>
-      </button>
-    </header>
 
-    <!-- Contenido principal -->
-    <main class="flex-1 px-5 py-5 space-y-5 overflow-y-auto pb-10">
+      <!-- Instalación Android: página del APK generado en Expo -->
+      <div class="space-y-2 text-center">
+        <a href="https://expo.dev/accounts/caloriaargentina/projects/caloriaapp/builds/f9554d32-52fb-44d6-af9c-6a672c0feeba" target="_blank" rel="noopener noreferrer" aria-describedby="descarga-android-nota" class="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border border-lime-400/50 bg-lime-400/10 px-4 py-3 text-sm font-bold text-lime-300 hover:bg-lime-400/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-400 transition">
+          <i data-lucide="download" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span>Descargar app para Android</span>
+          <span class="sr-only"> (abre Expo en otra pestaña)</span>
+        </a>
+        <p id="descarga-android-nota" class="text-xs leading-relaxed text-zinc-400">APK de prueba · Instalación desde Expo, fuera de Google Play. Solo Android; no disponible para iPhone. Android puede pedirte permitir la instalación desde tu navegador. No desactives Play Protect.</p>
+      </div>
 
-      <!-- Panel de Resumen Diario (Modo Oscuro) -->
-      <section class="bg-zinc-900 text-white rounded-3xl p-5 shadow-xl shadow-zinc-900/15 relative overflow-hidden">
-        <!-- Subtle glow accent -->
-        <div class="absolute -top-10 -right-10 w-32 h-32 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none"></div>
-
-        <div class="flex justify-between items-start mb-4 relative z-10">
-          <div>
-            <p class="text-zinc-400 text-[11px] uppercase tracking-wider font-semibold">Calorías de hoy</p>
-            <div class="flex items-baseline gap-1.5 mt-1">
-              <span class="text-4xl font-extrabold tracking-tight tabular-nums" id="total-kcal">0</span>
-              <span class="text-sm text-zinc-400 font-medium">/ <span id="meta-kcal-display">2000</span> kcal</span>
-            </div>
+      <!-- 3 Beneficios -->
+      <ul class="space-y-3 bg-zinc-950/70 border border-zinc-800/90 rounded-2xl p-4">
+        <li class="flex items-start gap-3 text-xs sm:text-sm text-zinc-200 leading-snug">
+          <div class="w-5 h-5 rounded-full bg-lime-400/20 text-lime-400 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i>
           </div>
-          <div class="text-right">
-            <span id="kcal-restantes-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/20">
-              Quedan 2000
-            </span>
+          <span>Sacá fotos a tus comidas y la IA calcula las calorías al instante</span>
+        </li>
+        <li class="flex items-start gap-3 text-xs sm:text-sm text-zinc-200 leading-snug">
+          <div class="w-5 h-5 rounded-full bg-lime-400/20 text-lime-400 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i>
           </div>
+          <span>Entrenador IA con rutinas y cálculo aproximado de calorías quemadas</span>
+        </li>
+        <li class="flex items-start gap-3 text-xs sm:text-sm text-zinc-200 leading-snug">
+          <div class="w-5 h-5 rounded-full bg-lime-400/20 text-lime-400 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+          </div>
+          <span>Control diario de proteínas, carbohidratos, grasas y agua</span>
+        </li>
+      </ul>
+
+      <!-- Precio -->
+      <div class="text-center py-3.5 rounded-2xl bg-gradient-to-br from-zinc-800/60 to-zinc-950/80 border border-zinc-800">
+        <div class="flex items-baseline justify-center gap-1.5">
+          <span class="text-3xl sm:text-4xl font-black text-white tracking-tight tabular-nums">$12.000 ARS</span>
         </div>
+        <p class="text-xs font-semibold text-lime-400 mt-1">después de tu prueba gratis • cada 30 días</p>
+      </div>
 
-        <!-- Barra de progreso animada -->
-        <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden mb-5 relative z-10">
-          <div id="barra-progreso" class="h-full bg-emerald-500 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
-        </div>
+      <!-- Alerta de estado o error -->
+      <div id="paywall-alerta" class="hidden text-xs rounded-xl px-3.5 py-2.5 border leading-relaxed"></div>
 
-        <!-- Macronutrientes -->
-        <div class="grid grid-cols-3 gap-2.5 text-center relative z-10">
-          <div class="bg-zinc-800/80 border border-zinc-700/50 rounded-2xl p-2.5">
-            <p class="text-[11px] text-zinc-400 font-medium">Proteínas</p>
-            <p class="text-base font-bold text-sky-400 mt-0.5 tabular-nums"><span id="total-prot">0</span>g</p>
-          </div>
-          <div class="bg-zinc-800/80 border border-zinc-700/50 rounded-2xl p-2.5">
-            <p class="text-[11px] text-zinc-400 font-medium">Carbos</p>
-            <p class="text-base font-bold text-amber-400 mt-0.5 tabular-nums"><span id="total-carb">0</span>g</p>
-          </div>
-          <div class="bg-zinc-800/80 border border-zinc-700/50 rounded-2xl p-2.5">
-            <p class="text-[11px] text-zinc-400 font-medium">Grasas</p>
-            <p class="text-base font-bold text-rose-400 mt-0.5 tabular-nums"><span id="total-gras">0</span>g</p>
-          </div>
-        </div>
-      </section>
+      <!-- Email + Acciones -->
+      <div class="space-y-3">
+        <p class="text-xs text-zinc-400">Probá la app gratis durante 24 horas desde la creación de tu cuenta. Confirmá tu email e iniciá sesión. No necesitás tarjeta y no se cobra automáticamente al terminar. Después podés elegir suscribirte por $12.000 ARS cada 30 días.</p>
+        <p id="billing-status" role="status" aria-live="polite" class="text-xs text-amber-300">Creá tu cuenta para iniciar tu prueba de 24 horas. La suscripción es opcional y requiere autorización expresa en Mercado Pago.</p>
 
-      <!-- Zona de carga: Cámara y Galería -->
-      <section class="space-y-3">
-        <input type="file" id="input-galeria" accept="image/*" class="hidden" onchange="procesarImagen(event)" />
-
-        <button onclick="document.getElementById('input-galeria').click()" class="w-full flex flex-col items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white rounded-2xl py-4 px-4 shadow-md shadow-emerald-600/20 transition text-center">
-          <i data-lucide="image" class="w-6 h-6"></i>
-          <span class="text-sm font-semibold leading-tight">Subir foto del plato</span>
-          <span class="text-[11px] text-emerald-100 font-medium">Seleccioná una imagen desde tu galería o dispositivo</span>
+        <button
+          id="btn-suscribirme-mp"
+          onclick="iniciarSuscripcionMercadoPago()"
+          class="w-full bg-gradient-to-r from-lime-400 via-lime-400 to-emerald-400 hover:brightness-105 active:scale-[0.98] text-zinc-950 font-black py-3.5 px-5 rounded-2xl text-sm shadow-lg shadow-lime-400/20 transition flex items-center justify-center gap-2"
+        >
+          <i data-lucide="credit-card" class="w-4 h-4"></i>
+          <span>Suscribirme con Mercado Pago</span>
         </button>
 
-        <button onclick="abrirGuiaFoto()" class="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold text-zinc-600 hover:text-emerald-700 bg-zinc-100 hover:bg-emerald-50 border border-zinc-200/80 hover:border-emerald-200 rounded-xl transition active:scale-[0.98]">
-          <i data-lucide="info" class="w-4 h-4"></i>
-          <span>Ver cómo sacar foto</span>
+        <button
+          onclick="abrirCuenta()"
+          class="w-full bg-zinc-800 hover:bg-zinc-700 active:scale-[0.98] text-zinc-200 font-semibold py-3 px-5 rounded-2xl text-sm border border-zinc-700 transition flex items-center justify-center gap-2"
+        >
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Probar 24 horas gratis / Iniciar sesión</span>
         </button>
 
-        <!-- Probar foto de ejemplo -->
-        <div class="bg-zinc-50 border border-zinc-200/70 rounded-2xl p-3">
-          <div class="flex items-center gap-1.5 mb-2">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i>
-            <p class="text-[11px] font-semibold text-zinc-600 uppercase tracking-wide">Probar foto de ejemplo</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="probarEjemplo('milanesa')" class="text-xs font-medium bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 text-zinc-700 border border-zinc-200 rounded-xl px-3 py-1.5 transition active:scale-95">
-              🍽️ Milanesa con papas
-            </button>
-            <button onclick="probarEjemplo('bowl')" class="text-xs font-medium bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 text-zinc-700 border border-zinc-200 rounded-xl px-3 py-1.5 transition active:scale-95">
-              🥑 Bowl de pollo y palta
-            </button>
-            <button onclick="probarEjemplo('tostadas')" class="text-xs font-medium bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 text-zinc-700 border border-zinc-200 rounded-xl px-3 py-1.5 transition active:scale-95">
-              🍳 Tostadas con huevo
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Panel de análisis / Vista previa y Resultados -->
-      <section id="panel-analisis" class="hidden bg-white border border-zinc-200 rounded-3xl p-4 shadow-sm space-y-3.5 fade-in">
-        <div class="relative rounded-2xl overflow-hidden bg-zinc-100 h-48">
-          <img id="preview-img" src="" alt="Plato a analizar" class="w-full h-full object-cover" />
-          <div id="overlay-loading" class="absolute inset-0 bg-zinc-900/65 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-4 text-center">
-            <i data-lucide="loader-2" class="w-8 h-8 loader-spin text-emerald-400 mb-2"></i>
-            <p class="font-semibold text-sm">Analizando tu plato con IA...</p>
-            <p class="text-xs text-zinc-300 mt-1">Estimando porciones, calorías y macros</p>
-          </div>
-        </div>
-
-        <!-- Resultado del análisis -->
-        <div id="resultado-actual" class="hidden space-y-3 fade-in">
-          <div class="flex justify-between items-start gap-2">
-            <div>
-              <h3 id="res-nombre" class="font-bold text-base text-zinc-900 leading-tight">Nombre del plato</h3>
-              <p id="res-nota" class="text-xs text-zinc-500 mt-1"></p>
-            </div>
-            <div class="bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-extrabold px-3 py-1.5 rounded-xl text-sm whitespace-nowrap tabular-nums">
-              <span id="res-kcal">0</span> kcal
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2 text-center text-xs">
-            <div class="bg-sky-50 text-sky-700 border border-sky-100 rounded-xl py-2 font-semibold">Prot: <span id="res-prot">0</span>g</div>
-            <div class="bg-amber-50 text-amber-700 border border-amber-100 rounded-xl py-2 font-semibold">Carb: <span id="res-carb">0</span>g</div>
-            <div class="bg-rose-50 text-rose-700 border border-rose-100 rounded-xl py-2 font-semibold">Grasa: <span id="res-gras">0</span>g</div>
-          </div>
-
-          <div class="bg-zinc-50 border border-zinc-100 rounded-2xl p-3">
-            <p class="text-[11px] font-semibold uppercase tracking-wide text-zinc-400 mb-2">Desglose estimado</p>
-            <ul id="res-ingredientes" class="space-y-1.5 text-xs text-zinc-700"></ul>
-          </div>
-
-          <div class="flex gap-2 pt-1">
-            <button onclick="guardarComidaActual()" class="flex-1 bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] text-white font-semibold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-1.5 shadow-sm">
-              <i data-lucide="plus" class="w-4 h-4"></i> Sumar a mi día
-            </button>
-            <button onclick="cerrarAnalisis()" class="px-4 bg-zinc-100 hover:bg-zinc-200 active:scale-[0.98] text-zinc-700 font-medium py-2.5 rounded-xl text-sm transition">
-              Descartar
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Historial: Comidas de hoy -->
-      <section class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-bold text-zinc-900 text-base">Comidas de hoy</h2>
-          <button onclick="abrirConfirmarBorrar()" id="btn-borrar-todo" class="text-xs text-rose-600 hover:text-rose-700 hover:underline font-semibold hidden">
-            Borrar todo
-          </button>
-        </div>
-
-        <div id="lista-comidas" class="space-y-2.5">
-          <!-- Render dinámico -->
-        </div>
-      </section>
-
-    </main>
+        <button onclick="actualizarSuscripcion()" class="w-full rounded-xl border border-zinc-700 px-4 py-2 text-xs">Entrar: verificar prueba o pago</button>
+        <button onclick="cancelarSuscripcion()" class="w-full rounded-xl border border-zinc-700 px-4 py-2 text-xs text-rose-300">Cancelar renovación</button>
+        <p class="text-center text-xs text-zinc-400"><a href="/privacidad.html" class="text-lime-400 underline underline-offset-4">Política de Privacidad</a></p>
+      </div>
+    </div>
   </div>
 
-  <!-- Modal Configuración -->
-  <div id="modal-config" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4 fade-in">
+  <div id="modal-cuenta" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cuenta-titulo">
+    <section class="w-full max-w-md rounded-3xl border border-zinc-700 bg-zinc-900 p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
+      <div class="flex justify-between gap-3 items-center">
+        <h2 id="cuenta-titulo" class="font-bold text-lg">Iniciar sesión</h2>
+        <button onclick="cerrarCuenta()" aria-label="Cerrar cuenta" class="rounded-xl border border-zinc-700 px-3 py-2 text-sm">Cerrar</button>
+      </div>
+      <p id="billing-status-modal" role="status" aria-live="polite" class="text-xs text-amber-300"></p>
+      <p id="sync-status-modal" role="status" aria-live="polite" class="text-xs text-zinc-400"></p>
+      <p id="cuenta-email" class="text-xs text-lime-400 break-all">Sin sesión</p>
+      <a href="/privacidad.html" target="_blank" rel="noopener" aria-label="Política de privacidad (abre en otra pestaña)" class="inline-block text-xs text-lime-400 underline underline-offset-4">Política de privacidad</a>
+      <form id="cuenta-form" onsubmit="enviarCuenta(event)" class="space-y-3">
+        <label class="block text-sm">Email
+          <input id="auth-email" type="email" autocomplete="email" required maxlength="254" class="mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3 text-white" />
+        </label>
+        <div>
+          <label for="auth-password" class="block text-sm">Contraseña (mínimo 8 caracteres)</label>
+          <div class="relative mt-1">
+            <input id="auth-password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3 pr-12 text-white" />
+            <button type="button" data-password-toggle="auth-password" onclick="alternarClave(this)" aria-label="Mostrar contraseña" aria-pressed="false" class="absolute right-1 top-1 p-2.5 rounded-lg hover:bg-zinc-800"><i data-lucide="eye" class="w-5 h-5" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button data-auth-submit disabled type="submit" value="login" class="disabled:opacity-40 rounded-xl px-4 py-2 bg-lime-400 font-bold text-zinc-950">Iniciar sesión</button>
+          <button data-auth-submit disabled type="submit" value="signup" class="disabled:opacity-40 rounded-xl px-4 py-2 border border-zinc-600">Crear cuenta</button>
+        </div>
+      </form>
+      <button id="auth-forgot" type="button" onclick="recuperarClave()" class="text-sm text-lime-400 underline underline-offset-4">Olvidé mi contraseña</button>
+      <form id="recovery-form" onsubmit="guardarNuevaClave(event)" class="hidden space-y-3">
+        <p class="text-xs text-zinc-300">Elegí una nueva contraseña para tu cuenta. Después volverás al ingreso con email y contraseña.</p>
+        <div>
+          <label for="recovery-password" class="block text-sm">Nueva contraseña (mínimo 8 caracteres)</label>
+          <div class="relative mt-1">
+            <input id="recovery-password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3 pr-12 text-white" />
+            <button type="button" data-password-toggle="recovery-password" onclick="alternarClave(this)" aria-label="Mostrar contraseña" aria-pressed="false" class="absolute right-1 top-1 p-2.5 rounded-lg hover:bg-zinc-800"><i data-lucide="eye" class="w-5 h-5" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div>
+          <label for="recovery-confirm" class="block text-sm">Repetir nueva contraseña</label>
+          <div class="relative mt-1">
+            <input id="recovery-confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="128" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3 pr-12 text-white" />
+            <button type="button" data-password-toggle="recovery-confirm" onclick="alternarClave(this)" aria-label="Mostrar contraseña" aria-pressed="false" class="absolute right-1 top-1 p-2.5 rounded-lg hover:bg-zinc-800"><i data-lucide="eye" class="w-5 h-5" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <button id="recovery-save" type="submit" class="rounded-xl bg-lime-400 text-zinc-950 px-4 py-2 font-bold disabled:opacity-40">Guardar nueva contraseña</button>
+        <button type="button" onclick="salirRecuperacion()" class="rounded-xl border border-zinc-600 px-4 py-2 text-sm">Volver al ingreso</button>
+      </form>
+      <p id="auth-message" role="status" aria-live="polite" class="text-xs text-zinc-300">Comprobando configuración de Supabase…</p>
+      <details id="cuenta-billing" class="space-y-3">
+        <summary class="cursor-pointer py-2 text-sm text-zinc-300">Suscripción y pagos</summary>
+        <button onclick="actualizarSuscripcion()" class="w-full rounded-xl border border-zinc-600 px-3 py-2 text-sm">Verificar acceso</button>
+        <button onclick="cancelarSuscripcion()" class="w-full rounded-xl border border-rose-400/40 px-3 py-2 text-sm text-rose-300">Cancelar renovación</button>
+        <p class="text-xs text-zinc-400">Cerrar sesión no cancela la suscripción. Cancelar renovación no devuelve pagos previos; mantenés el período pagado salvo reembolso o contracargo. Los cobros en curso pueden continuar.</p>
+      </details>
+      <div id="cuenta-conectada" class="hidden space-y-3">
+        <details id="cuenta-opciones" class="space-y-3">
+          <summary class="cursor-pointer py-2 text-sm text-zinc-300">Opciones de datos</summary>
+          <button onclick="actualizarCuenta()" class="w-full rounded-xl border border-zinc-600 px-3 py-2 text-sm">Actualizar datos</button>
+          <p class="text-xs text-zinc-400">El guardado requiere conexión. Cada día tiene su propio registro; los conflictos entre dispositivos se avisan antes de sobrescribir.</p>
+          <button onclick="importarLocal()" class="w-full rounded-xl border border-zinc-600 px-3 py-2 text-sm">Importar comidas y agua de hoy</button>
+          <p class="text-xs text-zinc-400">Solo si hoy está vacío en la cuenta. No se borra el original de este dispositivo.</p>
+        </details>
+        <button onclick="salirCuenta()" class="w-full rounded-xl border border-rose-400/40 text-rose-300 px-3 py-2 text-sm">Cerrar sesión</button>
+      </div>
+    </section>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- 2. APP PRINCIPAL - VISTA WEB COMPLETA RESPONSIVE                      -->
+  <!-- ===================================================================== -->
+  <div id="app-principal" class="hidden min-h-screen w-full flex flex-col">
+
+    <!-- Header Sticky -->
+    <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80">
+      <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Logo SVG caloriA -->
+          <svg viewBox="0 0 245 64" class="h-8 sm:h-9 w-auto shrink-0" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="caloriA">
+            <defs>
+              <linearGradient id="caloriaGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#a3e635" />
+                <stop offset="50%" stop-color="#22c55e" />
+                <stop offset="100%" stop-color="#10b981" />
+              </linearGradient>
+            </defs>
+            <text x="0" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="#ffffff" letter-spacing="-1.5">cal</text>
+            <g transform="translate(76, 17)">
+              <circle cx="17.5" cy="18.5" r="17.5" fill="#27272a" stroke="#a3e635" stroke-width="2" />
+              <path d="M17.5 6.5 C19.5 11, 24 14.5, 24 20.5 C24 24.5, 21.1 27.5, 17.5 27.5 C13.9 27.5, 11 24.5, 11 20.5 C11 17.5, 12.6 15.2, 14 13.8 C14 16, 15.3 17, 16.5 17 C16.2 13, 16 9.5, 17.5 6.5 Z" fill="#a3e635" />
+            </g>
+            <text x="114" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="#ffffff" letter-spacing="-1.5">r</text>
+            <rect x="140" y="21" width="11" height="31" rx="2" fill="url(#caloriaGrad)" />
+            <path d="M148 2 C152 7, 154 11, 151 15.5 C148.5 19, 143 19.5, 140.5 16 C138.5 13, 140 9, 143 6.5 C143 9, 144.5 10, 146 9.5 C147.5 7, 147.5 4.5, 148 2 Z" fill="url(#caloriaGrad)" />
+            <text x="155" y="52" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="48" fill="url(#caloriaGrad)" letter-spacing="-1">A</text>
+          </svg>
+          <div class="hidden sm:block border-l border-zinc-800 pl-3">
+            <p class="text-xs font-bold text-lime-400 capitalize tracking-wide" id="fecha-hoy-desktop">Hoy</p>
+            <p class="text-[11px] text-zinc-500 font-medium">Panel Pro activo</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="abrirChatIA()" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-lime-400/15 hover:bg-lime-400/25 text-lime-400 border border-lime-400/30 hover:border-lime-400/50 active:scale-95 transition" title="Abrir Coach IA">
+            <i data-lucide="bot" class="w-4 h-4"></i>
+            <span class="hidden sm:inline text-xs font-bold">Coach IA</span>
+          </button>
+          <button onclick="abrirConfig()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-lime-400 border border-zinc-700/80 active:scale-95 transition" title="Ajustes y meta diaria">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span class="hidden sm:inline text-xs font-semibold">Ajustes</span>
+          </button>
+          <button onclick="abrirCuenta()" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-zinc-900 hover:bg-rose-500/15 text-zinc-300 hover:text-rose-400 border border-zinc-700/80 hover:border-rose-500/40 active:scale-95 transition" title="Cerrar sesión / Gestionar suscripción">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span class="hidden md:inline text-xs font-semibold">Mi cuenta</span>
+          </button>
+        </div>
+      </div>
+      <!-- Fecha visible en móvil -->
+      <div class="sm:hidden px-4 pb-2.5">
+        <p class="text-[11px] font-semibold text-lime-400/90 capitalize tracking-wide" id="fecha-hoy">Hoy</p>
+      </div>
+    </header>
+
+    <section class="mx-4 sm:mx-6 lg:mx-8 mt-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-4" aria-labelledby="historial-titulo">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h2 id="historial-titulo" class="text-sm font-bold text-white">Historial del día</h2>
+          <p class="text-xs text-zinc-400 mt-1">Tus comidas, calorías, nutrientes y agua en una imagen.</p>
+          <p id="access-status" role="status" aria-live="polite" class="text-xs text-lime-400 mt-1"></p>
+        </div>
+        <button id="btn-historial" onclick="descargarHistorialDia()" class="inline-flex items-center justify-center gap-2 bg-lime-400 hover:bg-lime-300 text-zinc-950 rounded-xl px-4 py-3 text-sm font-bold disabled:opacity-50">
+          <i data-lucide="image-down" class="w-4 h-4" aria-hidden="true"></i> Descargar historial
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Grid: 12 columnas en desktop, 1 columna fluida en móvil -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- COLUMNA IZQUIERDA (5 cols en desktop): Resumen, Hidratación, Acceso Coach IA, Comidas de hoy -->
+        <div class="lg:col-span-5 space-y-5">
+
+          <!-- Panel de Resumen Diario -->
+          <section class="bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 text-white rounded-3xl p-5 sm:p-6 shadow-2xl shadow-black/50 relative overflow-hidden border border-zinc-800">
+            <div class="absolute -top-14 -right-12 w-40 h-40 bg-lime-400/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-14 -left-10 w-36 h-36 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="flex items-center justify-between gap-4 mb-5 relative z-10">
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <p class="text-zinc-400 text-[10px] uppercase tracking-widest font-bold">Energía de hoy</p>
+                  <span id="kcal-restantes-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-lime-400/15 text-lime-400 border border-lime-400/30">
+                    Quedan 2000
+                  </span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-4xl font-black tracking-tight tabular-nums text-white" id="total-kcal">0</span>
+                  <span class="text-sm text-zinc-500 font-semibold">/ <span id="meta-kcal-display">2000</span></span>
+                </div>
+                <button onclick="abrirConfig()" class="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-zinc-800 hover:bg-lime-400/20 text-zinc-300 hover:text-lime-300 border border-zinc-700 hover:border-lime-400/40 transition">
+                  <i data-lucide="zap" class="w-3.5 h-3.5 text-lime-400"></i> Ajustar objetivo
+                </button>
+              </div>
+
+              <!-- Anillo circular SVG -->
+              <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                <svg class="w-24 h-24 -rotate-90" viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8" />
+                  <circle id="anillo-progreso" cx="40" cy="40" r="32" fill="none" stroke="#a3e635" stroke-width="8" stroke-linecap="round" stroke-dasharray="201.06" stroke-dashoffset="201.06" class="transition-all duration-700 ease-out" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="porcentaje-kcal" class="text-base font-black tabular-nums text-white">0%</span>
+                  <span class="text-[9px] text-lime-400 font-bold uppercase tracking-wider -mt-0.5">meta</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Barra lineal de progreso -->
+            <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden mb-5 relative z-10">
+              <div id="barra-progreso" class="h-full bg-gradient-to-r from-lime-400 to-emerald-400 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
+            </div>
+
+            <!-- Macronutrientes -->
+            <div class="grid grid-cols-3 gap-2.5 relative z-10">
+              <div class="bg-zinc-950/60 border border-zinc-800 rounded-2xl p-3">
+                <div class="flex items-center justify-between text-[11px] mb-1.5">
+                  <span class="text-zinc-400 font-semibold uppercase tracking-wide">Prot</span>
+                  <span class="text-sky-400 font-extrabold tabular-nums"><span id="total-prot">0</span>g</span>
+                </div>
+                <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                  <div id="barra-prot" class="h-full bg-sky-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="bg-zinc-950/60 border border-zinc-800 rounded-2xl p-3">
+                <div class="flex items-center justify-between text-[11px] mb-1.5">
+                  <span class="text-zinc-400 font-semibold uppercase tracking-wide">Carb</span>
+                  <span class="text-amber-400 font-extrabold tabular-nums"><span id="total-carb">0</span>g</span>
+                </div>
+                <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                  <div id="barra-carb" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="bg-zinc-950/60 border border-zinc-800 rounded-2xl p-3">
+                <div class="flex items-center justify-between text-[11px] mb-1.5">
+                  <span class="text-zinc-400 font-semibold uppercase tracking-wide">Grasa</span>
+                  <span class="text-rose-400 font-extrabold tabular-nums"><span id="total-gras">0</span>g</span>
+                </div>
+                <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                  <div id="barra-gras" class="h-full bg-rose-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Widget de Hidratación -->
+          <section class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center justify-center shrink-0">
+                <i data-lucide="droplets" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-white">Hidratación de hoy</p>
+                <p class="text-xs text-zinc-400"><span id="agua-vasos" class="text-sky-400 font-bold">0</span> / 8 vasos (<span id="agua-litros">0.0</span>L)</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="cambiarAgua(-1)" class="w-9 h-9 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-300 hover:bg-zinc-700 font-bold flex items-center justify-center active:scale-95 transition" title="Quitar un vaso">−</button>
+              <button onclick="cambiarAgua(1)" class="w-9 h-9 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-black flex items-center justify-center active:scale-95 transition" title="Sumar un vaso">+</button>
+            </div>
+          </section>
+
+          <!-- Tarjeta de acceso rápido al Coach CalorIA -->
+          <button onclick="abrirChatIA()" class="w-full text-left bg-gradient-to-r from-zinc-900 to-zinc-900/70 hover:from-zinc-800 hover:to-zinc-900 border border-lime-400/30 hover:border-lime-400/60 rounded-2xl p-4 flex items-center justify-between gap-3 transition active:scale-[0.99] group">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-lime-400/15 border border-lime-400/30 text-lime-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                <i data-lucide="bot" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <p class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                  Coach CalorIA
+                  <span class="px-1.5 py-0.5 rounded-md bg-lime-400/20 text-lime-400 text-[9px] font-black uppercase tracking-wider">IA</span>
+                </p>
+                <p class="text-xs text-zinc-400 mt-0.5">Rutinas por ocasión, gasto calórico y consejos</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-lime-400 shrink-0"></i>
+          </button>
+
+          <!-- Historial: Comidas de hoy -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-white text-base tracking-tight">Comidas de hoy</h2>
+              <button onclick="abrirConfirmarBorrar()" id="btn-borrar-todo" class="text-xs text-rose-400 hover:text-rose-300 hover:underline font-semibold hidden">
+                Borrar todo
+              </button>
+            </div>
+            <div id="lista-comidas" class="space-y-2.5">
+              <!-- Render dinámico -->
+            </div>
+          </section>
+        </div>
+
+        <!-- COLUMNA DERECHA (7 cols en desktop): Sacar foto, Consejos de cámara, Panel Análisis, 20 Platos rápidos -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- Sacar foto del plato en el momento -->
+          <section class="space-y-3">
+            <button id="btn-abrir-camara" onclick="abrirCamara()" class="w-full flex items-center justify-between gap-4 bg-gradient-to-r from-lime-400 via-lime-400 to-emerald-400 hover:brightness-105 active:scale-[0.99] text-zinc-950 rounded-3xl py-5 px-6 shadow-xl shadow-lime-400/15 transition text-left">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-zinc-950/15 flex items-center justify-center shrink-0">
+                  <i data-lucide="camera" class="w-6 h-6 text-zinc-950"></i>
+                </div>
+                <div>
+                  <span class="block text-base sm:text-lg font-black leading-tight tracking-tight">Sacar foto del plato</span>
+                  <span class="block text-xs text-zinc-900/80 font-semibold mt-0.5">Abrí la cámara y tomá la foto en el momento</span>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-6 h-6 text-zinc-950/80 shrink-0"></i>
+            </button>
+
+            <div class="bg-zinc-900/70 border border-zinc-800/90 rounded-2xl px-4 py-3 flex items-start gap-3">
+              <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+              <p class="text-xs text-zinc-400 leading-relaxed">Permití el acceso a la cámara cuando se solicite. Usá buena luz y encuadrá el plato completo. La foto se envía para analizar solo al tocar <b class="text-zinc-200">Tomar foto y analizar</b>; no se eligen imágenes de la galería.</p>
+            </div>
+          </section>
+
+          <!-- Panel de análisis / Vista previa y Resultados -->
+          <section id="panel-analisis" class="hidden bg-zinc-900 border border-zinc-800 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4 fade-in">
+            <div class="relative rounded-2xl overflow-hidden bg-zinc-950 h-56 sm:h-64">
+              <img id="preview-img" src="" alt="Plato a analizar" class="w-full h-full object-cover" />
+              <div id="overlay-loading" class="absolute inset-0 bg-zinc-950/80 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-4 text-center">
+                <i data-lucide="loader-2" class="w-8 h-8 loader-spin text-lime-400 mb-2"></i>
+                <p class="font-bold text-sm">Analizando tu plato con IA...</p>
+                <p class="text-xs text-zinc-400 mt-1">Estimando porciones, calorías y macros</p>
+              </div>
+            </div>
+
+            <!-- Resultado del análisis -->
+            <div id="resultado-actual" class="hidden space-y-3.5 fade-in">
+              <div class="flex flex-wrap justify-between items-start gap-2">
+                <div class="min-w-0 flex-1">
+                  <h3 id="res-nombre" class="font-bold text-lg text-white leading-tight">Nombre del plato</h3>
+                  <p id="res-nota" class="text-xs text-zinc-400 mt-1"></p>
+                </div>
+                <div class="bg-lime-400/15 text-lime-400 border border-lime-400/30 font-extrabold px-3.5 py-1.5 rounded-xl text-sm whitespace-nowrap tabular-nums">
+                  <span id="res-kcal">0</span> kcal
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
+                <div class="bg-sky-500/10 text-sky-400 border border-sky-500/20 rounded-xl py-2.5 font-bold">Prot: <span id="res-prot">0</span>g</div>
+                <div class="bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-xl py-2.5 font-bold">Carb: <span id="res-carb">0</span>g</div>
+                <div class="bg-rose-500/10 text-rose-400 border border-rose-500/20 rounded-xl py-2.5 font-bold">Grasa: <span id="res-gras">0</span>g</div>
+              </div>
+
+              <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3.5">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-2">Desglose estimado</p>
+                <ul id="res-ingredientes" class="space-y-1.5 text-xs text-zinc-300"></ul>
+              </div>
+
+              <div class="flex gap-2.5 pt-1">
+                <button onclick="guardarComidaActual()" class="flex-1 bg-lime-400 hover:bg-lime-300 active:scale-[0.98] text-zinc-950 font-black py-3 rounded-xl text-sm transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Sumar a mi día
+                </button>
+                <button onclick="cerrarAnalisis()" class="px-5 bg-zinc-800 hover:bg-zinc-700 active:scale-[0.98] text-zinc-200 font-semibold py-3 rounded-xl text-sm transition">
+                  Descartar
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Grilla de 20 platos rápidos de ejemplo -->
+          <section class="bg-zinc-900/80 border border-zinc-800 rounded-3xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-lime-400"></i>
+                <h2 class="text-xs font-bold text-zinc-200 uppercase tracking-wider">Platos rápidos (20 ejemplos)</h2>
+              </div>
+              <span class="text-[11px] text-zinc-500 font-medium">Tocá para cargar</span>
+            </div>
+            <div id="grid-ejemplos" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+              <!-- Se renderizan dinámicamente los 20 platos -->
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+    <footer class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 text-center text-xs text-zinc-400">
+      <a href="/privacidad.html" class="text-lime-400 underline underline-offset-4">Política de Privacidad</a>
+      <span aria-hidden="true"> · </span><a href="mailto:soportecaloriaar@gmail.com" class="underline underline-offset-4">Contacto</a>
+      <p class="mt-3"><a href="https://expo.dev/accounts/caloriaargentina/projects/caloriaapp/builds/f9554d32-52fb-44d6-af9c-6a672c0feeba" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center text-lime-400 underline underline-offset-4">Descargar app para Android (APK)<span class="sr-only"> · abre Expo en otra pestaña</span></a></p>
+    </footer>
+
+    <!-- Botón flotante (FAB) Coach IA -->
+    <button
+      onclick="abrirChatIA()"
+      class="fixed bottom-5 right-5 z-30 flex items-center gap-2 bg-gradient-to-r from-lime-400 to-emerald-400 hover:brightness-105 active:scale-95 text-zinc-950 font-black px-4 py-3 rounded-full shadow-2xl shadow-lime-400/25 transition"
+      title="Abrir Coach CalorIA"
+    >
+      <i data-lucide="bot" class="w-5 h-5"></i>
+      <span class="text-sm tracking-tight">Coach IA</span>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. DRAWER / CHAT COACH CALORÍA                                        -->
+  <!-- ===================================================================== -->
+  <!-- Drawer / Panel lateral derecho Chat IA Coach Fitness (pantalla completa en móvil) -->
+  <div id="modal-chat-ia" class="hidden fixed inset-0 bg-black/70 backdrop-blur-[3px] z-50 flex justify-end">
+    <div class="bg-zinc-950 sm:border-l border-zinc-800 w-full sm:max-w-md h-full shadow-2xl flex flex-col overflow-hidden slide-in-right">
+      <!-- Cabecera del Chat -->
+      <div class="flex items-center justify-between px-4 py-3.5 bg-zinc-900 border-b border-zinc-800 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-lime-400 to-emerald-500 text-zinc-950 flex items-center justify-center shrink-0 shadow-md">
+            <i data-lucide="bot" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h2 class="font-extrabold text-sm text-white truncate">Coach CalorIA</h2>
+              <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+            </div>
+            <p id="chat-contexto-subtitulo" class="text-[11px] text-lime-400 font-semibold truncate">0 / 2000 kcal hoy</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="limpiarChatIA()" class="p-2 rounded-xl hover:bg-zinc-800 text-zinc-400 hover:text-rose-400 transition" title="Limpiar conversación">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+          <button onclick="cerrarChatIA()" class="p-2 rounded-xl hover:bg-zinc-800 text-zinc-400 hover:text-white transition" title="Cerrar chat">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chips de ocasiones / sugerencias rápidas -->
+      <div class="px-3.5 py-2.5 bg-zinc-950 border-b border-zinc-800/80 overflow-x-auto flex gap-1.5 shrink-0 no-scrollbar">
+        <button onclick="enviarSugerenciaChat('Armame una rutina de gym de 1 hora (fuerza), cuántas calorías bajo y qué comer')" class="whitespace-nowrap text-[11px] font-semibold bg-zinc-900 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-200 border border-zinc-800 rounded-full px-3 py-1.5 transition active:scale-95">🏋️ Gym 1 hora</button>
+        <button onclick="enviarSugerenciaChat('Quiero una rutina en casa de 25 min sin equipo, cuántas kcal quemo y consejos de comida')" class="whitespace-nowrap text-[11px] font-semibold bg-zinc-900 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-200 border border-zinc-800 rounded-full px-3 py-1.5 transition active:scale-95">🏠 En casa 25 min</button>
+        <button onclick="enviarSugerenciaChat('Plan de cardio o caminata de 40 min con calorías quemadas y consejos de alimentación')" class="whitespace-nowrap text-[11px] font-semibold bg-zinc-900 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-200 border border-zinc-800 rounded-full px-3 py-1.5 transition active:scale-95">🏃 Cardio 40 min</button>
+        <button onclick="enviarSugerenciaChat('Necesito una rutina exprés de 15 min intensa y saber cuántas kcal bajo')" class="whitespace-nowrap text-[11px] font-semibold bg-zinc-900 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-200 border border-zinc-800 rounded-full px-3 py-1.5 transition active:scale-95">🔥 Exprés 15 min</button>
+        <button onclick="enviarSugerenciaChat('¿Qué me recomendás cenar hoy según las calorías y macros que me quedan?')" class="whitespace-nowrap text-[11px] font-semibold bg-zinc-900 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-200 border border-zinc-800 rounded-full px-3 py-1.5 transition active:scale-95">🍽️ ¿Qué cenar hoy?</button>
+        <button onclick="enviarSugerenciaChat('Dame tips de alimentación pre y post entreno para hoy')" class="whitespace-nowrap text-[11px] font-semibold bg-zinc-900 hover:bg-zinc-800 hover:text-lime-400 hover:border-lime-400/40 text-zinc-200 border border-zinc-800 rounded-full px-3 py-1.5 transition active:scale-95">⚡ Tips pre/post entreno</button>
+      </div>
+
+      <!-- Área de mensajes -->
+      <div id="chat-mensajes" class="flex-1 overflow-y-auto p-4 space-y-3 bg-zinc-950">
+        <!-- Render dinámico de mensajes -->
+      </div>
+
+      <!-- Indicador Escribiendo... -->
+      <div id="chat-typing" class="hidden px-4 pb-2 bg-zinc-950 shrink-0">
+        <div class="inline-flex items-center gap-2 bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs px-3.5 py-2 rounded-2xl rounded-bl-sm">
+          <i data-lucide="loader-2" class="w-3.5 h-3.5 loader-spin text-lime-400"></i>
+          <span>Escribiendo...</span>
+        </div>
+      </div>
+
+      <!-- Input de texto libre -->
+      <form onsubmit="manejarEnvioChat(event)" class="p-3 bg-zinc-900 border-t border-zinc-800 flex items-center gap-2 shrink-0">
+        <input
+          type="text"
+          id="input-chat-ia"
+          maxlength="2000"
+          placeholder="Ej: Tengo 30 min en casa para entrenar..."
+          autocomplete="off"
+          class="min-w-0 flex-1 bg-zinc-950 border border-zinc-700 focus:border-lime-400 focus:outline-none text-white placeholder-zinc-500 text-sm rounded-2xl px-4 py-2.5 transition"
+        />
+        <button type="submit" id="btn-enviar-chat" class="w-10 h-10 rounded-2xl bg-lime-400 hover:bg-lime-300 active:scale-95 text-zinc-950 flex items-center justify-center shrink-0 transition shadow-sm" title="Enviar mensaje">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+
+  <div id="modal-camara" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="camara-titulo" aria-describedby="camara-estado">
+    <section class="w-full max-w-lg rounded-3xl border border-zinc-700 bg-zinc-900 p-4 space-y-4 max-h-[95dvh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="camara-titulo" class="font-bold text-lg text-white">Sacar foto del plato</h2>
+        <button id="btn-cerrar-camara" type="button" onclick="cerrarCamara()" class="rounded-xl border border-zinc-700 px-3 py-2 text-sm text-white">Cancelar</button>
+      </div>
+      <video id="video-camara" autoplay muted playsinline aria-label="Vista en vivo de la cámara" class="w-full max-h-[50dvh] rounded-2xl bg-black object-contain"></video>
+      <p id="camara-estado" role="status" aria-live="polite" class="text-sm text-zinc-300">Abriendo cámara…</p>
+      <button id="btn-reintentar-camara" type="button" onclick="abrirCamara()" class="hidden w-full rounded-2xl border border-zinc-600 px-4 py-3 text-sm text-white">Reintentar cámara</button>
+      <button id="btn-capturar-foto" type="button" onclick="capturarFoto()" disabled class="w-full rounded-2xl bg-lime-400 px-4 py-3 font-bold text-zinc-950 disabled:opacity-40 disabled:cursor-not-allowed">Tomar foto y analizar</button>
+    </section>
+  </div>
+
+  <div id="modal-config" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4 fade-in">
       <div class="flex justify-between items-center">
         <div class="flex items-center gap-2">
-          <i data-lucide="sliders-horizontal" class="w-5 h-5 text-emerald-600"></i>
-          <h2 class="font-bold text-lg text-zinc-900">Configuración</h2>
+          <i data-lucide="sliders-horizontal" class="w-5 h-5 text-lime-400"></i>
+          <h2 class="font-bold text-lg text-white">Meta diaria</h2>
         </div>
-        <button onclick="cerrarConfig()" class="p-1.5 rounded-full hover:bg-zinc-100 text-zinc-500">
+        <button onclick="cerrarConfig()" class="p-1.5 rounded-full hover:bg-zinc-800 text-zinc-400 hover:text-white transition">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="space-y-1.5">
-        <label class="text-xs font-semibold text-zinc-700">Meta diaria de calorías (kcal)</label>
-        <input type="number" id="input-meta-kcal" placeholder="2000" min="800" max="10000" class="w-full border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
-        <p class="text-[11px] text-zinc-500">Se usa para calcular tu progreso y calorías restantes del día.</p>
+      <!-- Display principal con botones -50 / +50 -->
+      <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+        <button onclick="ajustarMetaPaso(-50)" class="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 text-white font-bold text-lg transition active:scale-95">−</button>
+        <div class="text-center">
+          <span id="preview-meta-kcal" class="text-3xl font-black text-white tabular-nums">2000</span>
+          <span class="block text-[11px] font-semibold text-zinc-400">kcal / día</span>
+        </div>
+        <button onclick="ajustarMetaPaso(50)" class="w-10 h-10 rounded-xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-black text-lg transition active:scale-95">+</button>
+      </div>
+
+      <!-- Slider interactivo -->
+      <input type="range" id="slider-meta-kcal" min="1000" max="4500" step="50" value="2000" oninput="sincronizarMetaDesdeSlider(this.value)" class="w-full accent-lime-400 cursor-pointer" />
+
+      <!-- Presets rápidos -->
+      <div class="grid grid-cols-3 gap-2">
+        <button id="preset-1500" aria-pressed="false" onclick="aplicarPresetMeta(1500)" class="py-2 px-2 rounded-xl border-2 border-zinc-700 bg-zinc-950 hover:border-lime-400/50 text-center transition">
+          <span class="block text-xs font-bold text-white">Bajar peso</span>
+          <span class="block text-[10px] text-zinc-400">1500 kcal</span>
+        </button>
+        <button id="preset-2000" aria-pressed="true" onclick="aplicarPresetMeta(2000)" class="py-2 px-2 rounded-xl border-2 border-lime-400 bg-lime-400/10 text-center transition">
+          <span class="block text-xs font-bold text-white">Mantener</span>
+          <span class="block text-[10px] text-lime-400">2000 kcal</span>
+        </button>
+        <button id="preset-2600" aria-pressed="false" onclick="aplicarPresetMeta(2600)" class="py-2 px-2 rounded-xl border-2 border-zinc-700 bg-zinc-950 hover:border-lime-400/50 text-center transition">
+          <span class="block text-xs font-bold text-white">Subir masa</span>
+          <span class="block text-[10px] text-zinc-400">2600 kcal</span>
+        </button>
+      </div>
+
+      <!-- Input numérico exacto -->
+      <div class="space-y-1">
+        <label for="input-meta-kcal" class="text-[11px] font-semibold text-zinc-400">O ingresá un valor exacto:</label>
+        <input type="number" id="input-meta-kcal" placeholder="2000" min="800" max="10000" oninput="sincronizarMetaDesdeInput(this.value)" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm font-medium text-white focus:outline-none focus:border-lime-400" />
       </div>
 
       <div class="flex gap-2 pt-1">
-        <button onclick="cerrarConfig()" class="flex-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold py-2.5 rounded-xl text-sm transition">
+        <button onclick="cerrarConfig()" class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold py-2.5 rounded-xl text-sm transition">
           Cancelar
         </button>
-        <button onclick="guardarConfig()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition shadow-sm">
+        <button onclick="guardarConfig()" class="flex-1 bg-lime-400 hover:bg-lime-300 text-zinc-950 font-black py-2.5 rounded-xl text-sm transition">
           Guardar
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Confirmar Borrar Todo (reemplazo de confirm()) -->
-  <div id="modal-borrar" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-xs p-5 shadow-2xl space-y-4 text-center fade-in">
-      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+  <!-- Modal Confirmar Borrar Todo -->
+  <div id="modal-borrar" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-xs p-5 shadow-2xl space-y-4 text-center fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center mx-auto">
         <i data-lucide="trash-2" class="w-6 h-6"></i>
       </div>
       <div>
-        <h3 class="font-bold text-base text-zinc-900">¿Borrar todas las comidas?</h3>
-        <p class="text-xs text-zinc-500 mt-1">Se eliminará el registro de hoy y tus contadores volverán a cero.</p>
+        <h3 class="font-bold text-base text-white">¿Borrar todas las comidas?</h3>
+        <p class="text-xs text-zinc-400 mt-1">Se eliminará el registro de hoy y tus contadores volverán a cero.</p>
       </div>
       <div class="flex gap-2">
-        <button onclick="cerrarConfirmarBorrar()" class="flex-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold py-2.5 rounded-xl text-sm transition">
+        <button onclick="cerrarConfirmarBorrar()" class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold py-2.5 rounded-xl text-sm transition">
           Cancelar
         </button>
-        <button onclick="confirmarLimpiarDia()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+        <button onclick="confirmarLimpiarDia()" class="flex-1 bg-rose-500 hover:bg-rose-400 text-white font-bold py-2.5 rounded-xl text-sm transition">
           Sí, borrar
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Cámara en Vivo -->
-  <div id="modal-camara" class="hidden fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-between p-5">
-    <div class="w-full max-w-md flex items-center justify-between text-white">
-      <div>
-        <h3 class="font-bold text-base">Sacar foto del plato</h3>
-        <p class="text-[11px] text-zinc-400">Enfocá la comida con buena luz</p>
+  <div id="modal-historial" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="historial-modal-titulo">
+    <section class="w-full max-w-lg rounded-3xl border border-zinc-700 bg-zinc-900 p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="historial-modal-titulo" class="font-bold text-lg" tabindex="-1">Guardar historial del día</h2>
+        <button onclick="cerrarHistorial()" class="rounded-xl border border-zinc-700 px-3 py-2 text-sm">Cerrar</button>
       </div>
-      <button onclick="cerrarCamara()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition" title="Cerrar cámara">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-    </div>
-
-  <!-- Modal Guía: Cómo sacar una buena foto -->
-  <div id="modal-guia-foto" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4 fade-in">
-      <div class="flex justify-between items-center">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <i data-lucide="camera" class="w-4 h-4"></i>
-          </div>
-          <h2 class="font-bold text-lg text-zinc-900">Cómo sacar la foto</h2>
-        </div>
-        <button onclick="cerrarGuiaFoto()" class="p-1.5 rounded-full hover:bg-zinc-100 text-zinc-500">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <ul class="space-y-3 text-xs text-zinc-700">
-        <li class="flex items-start gap-2.5">
-          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
-          <span><b>Foto desde arriba (cenital):</b> Mantené el celular paralelo al plato para que se vean bien todos los ingredientes y las porciones.</span>
-        </li>
-        <li class="flex items-start gap-2.5">
-          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
-          <span><b>Buena iluminación:</b> Preferí luz natural o bien pareja. Evitá sombras fuertes o usar flash directo.</span>
-        </li>
-        <li class="flex items-start gap-2.5">
-          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
-          <span><b>Plato completo y enfocado:</b> Dejá un pequeño margen alrededor del plato y asegurate de que la imagen no salga movida.</span>
-        </li>
-      </ul>
-
-      <button onclick="cerrarGuiaFoto()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition shadow-sm">
-        Entendido
-      </button>
-    </div>
+      <p class="text-xs text-zinc-400">Descargá el PNG en tu PC o celular. Si tu dispositivo lo permite, usá Compartir para guardarlo en Fotos o Galería. Solo incluye los datos que estás viendo; no incluye tu email ni el chat.</p>
+      <p id="historial-estado" role="status" aria-live="polite" class="text-xs text-lime-400"></p>
+      <div id="historial-imagenes" class="space-y-5"></div>
+    </section>
   </div>
 
   <!-- Toast de notificaciones -->
-  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-zinc-900 text-white px-4 py-2.5 rounded-full text-xs font-medium shadow-xl z-50 flex items-center gap-2 whitespace-nowrap"></div>
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-zinc-900 border border-zinc-700 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-2xl z-[60] flex items-center gap-2 whitespace-nowrap max-w-[92vw] truncate"></div>
 
   <script>
     // Inicializar íconos Lucide
@@ -336,11 +720,18 @@
     // Claves de almacenamiento local
     const STORAGE_KEY_META = 'caloria_meta_kcal_v2';
     const STORAGE_KEY_COMIDAS = 'caloria_comidas_v2';
+    const STORAGE_KEY_AGUA = 'caloria_agua_vasos_v2';
+    const STORAGE_KEY_CHAT = 'caloria_chat_v2';
 
     // Estado de la app
     let metaKcal = parseInt(localStorage.getItem(STORAGE_KEY_META)) || 2000;
     let comidas = JSON.parse(localStorage.getItem(STORAGE_KEY_COMIDAS) || '[]');
+    let vasosAgua = parseInt(localStorage.getItem(STORAGE_KEY_AGUA)) || 0;
+    let historialChat = JSON.parse(localStorage.getItem(STORAGE_KEY_CHAT) || '[]');
     let analisisPendiente = null;
+    let enviandoChat = false;
+    let versionChat = 0;
+    let guardandoComida = false;
 
     // Mostrar fecha actual en español
     const hoy = new Date();
@@ -350,7 +741,9 @@
       month: 'long'
     });
 
-    // Helper: generar SVG data URLs bonitos para las fotos de ejemplo (sin dependencias externas que puedan fallar)
+    document.getElementById('fecha-hoy-desktop').textContent = document.getElementById('fecha-hoy').textContent;
+
+    // Helper: generar SVG data URLs bonitos para las fotos de ejemplo
     function crearBannerEjemplo(emoji, titulo, bg1, bg2) {
       const svg = `
         <svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
@@ -368,7 +761,19 @@
       return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
     }
 
-    // Datos de ejemplo para prueba instantánea
+    // Widget de hidratación
+    function renderizarAgua() {
+      const elVasos = document.getElementById('agua-vasos');
+      const elLitros = document.getElementById('agua-litros');
+      if (elVasos) elVasos.textContent = vasosAgua;
+      if (elLitros) elLitros.textContent = (vasosAgua * 0.25).toFixed(2).replace(/\.00$/, '.0');
+    }
+
+    async function cambiarAgua(delta) {
+      await persistirCambio('day', { meals: comidas, water: Math.max(0, Math.min(20, vasosAgua + delta)) });
+    }
+
+    // Datos de ejemplo para prueba instantánea (20 platos)
     const EJEMPLOS = {
       milanesa: {
         nombre: 'Milanesa de ternera con papas fritas',
@@ -412,6 +817,243 @@
           { item: 'Queso crema light / aceite oliva', kcal: 60 }
         ],
         imagen: crearBannerEjemplo('🍳', 'Tostadas con huevo', '#ea580c', '#c2410c')
+      },
+      asado: {
+        nombre: 'Asado de tira con ensalada mixta',
+        calorias: 690,
+        proteinas: 48,
+        carbohidratos: 14,
+        grasas: 49,
+        nota: 'Muy alto en proteínas y saciante; moderar las porciones por su contenido graso.',
+        ingredientes: [
+          { item: 'Asado de tira a la parrilla (220g)', kcal: 580 },
+          { item: 'Ensalada de lechuga, tomate y cebolla', kcal: 45 },
+          { item: 'Aceite de oliva (1 cda)', kcal: 65 }
+        ],
+        imagen: crearBannerEjemplo('🥩', 'Asado con ensalada', '#991b1b', '#7f1d1d')
+      },
+      empanadas: {
+        nombre: '3 Empanadas de carne al horno',
+        calorias: 630,
+        proteinas: 27,
+        carbohidratos: 66,
+        grasas: 28,
+        nota: 'Al horno reducen grasa frente a las fritas. Acompañalas con ensalada verde.',
+        ingredientes: [
+          { item: '3 tapas de masa horneadas', kcal: 300 },
+          { item: 'Relleno de carne picada y cebolla', kcal: 280 },
+          { item: 'Huevo duro y aceitunas', kcal: 50 }
+        ],
+        imagen: crearBannerEjemplo('🥟', '3 Empanadas de carne', '#ca8a04', '#a16207')
+      },
+      pizza: {
+        nombre: '2 Porciones de pizza de muzzarella',
+        calorias: 580,
+        proteinas: 24,
+        carbohidratos: 64,
+        grasas: 25,
+        nota: 'Clásico alto en carbohidratos simples y sodio. Ideal acompañar con agua.',
+        ingredientes: [
+          { item: 'Masa a la piedra (2 porciones)', kcal: 320 },
+          { item: 'Queso muzzarella fundido (80g)', kcal: 230 },
+          { item: 'Salsa de tomate y orégano', kcal: 30 }
+        ],
+        imagen: crearBannerEjemplo('🍕', 'Pizza de muzzarella', '#dc2626', '#991b1b')
+      },
+      hamburguesa: {
+        nombre: 'Hamburguesa completa con queso',
+        calorias: 650,
+        proteinas: 34,
+        carbohidratos: 48,
+        grasas: 35,
+        nota: 'Aporta buena proteína, pero alta en grasas saturadas y calorías.',
+        ingredientes: [
+          { item: 'Medallón de carne vacuna (150g)', kcal: 310 },
+          { item: 'Pan de hamburguesa con sésamo', kcal: 190 },
+          { item: 'Queso cheddar (1 feta)', kcal: 90 },
+          { item: 'Lechuga, tomate y aderezo', kcal: 60 }
+        ],
+        imagen: crearBannerEjemplo('🍔', 'Hamburguesa completa', '#b45309', '#78350f')
+      },
+      sushi: {
+        nombre: 'Sushi roll de salmón y palta (8 piezas)',
+        calorias: 410,
+        proteinas: 19,
+        carbohidratos: 52,
+        grasas: 14,
+        nota: 'Buen aporte de omega-3. Cuidar el exceso de salsa de soja por el sodio.',
+        ingredientes: [
+          { item: 'Arroz de sushi avinagrado', kcal: 220 },
+          { item: 'Salmón rosado fresco (80g)', kcal: 130 },
+          { item: 'Palta y queso crema light', kcal: 60 }
+        ],
+        imagen: crearBannerEjemplo('🍣', 'Roll de salmón (8)', '#0f766e', '#115e59')
+      },
+      fideos: {
+        nombre: 'Fideos con salsa de tomate (tuco)',
+        calorias: 490,
+        proteinas: 18,
+        carbohidratos: 78,
+        grasas: 11,
+        nota: 'Gran fuente de energía previa o posterior a entrenar. Sumale proteína magra si querés.',
+        ingredientes: [
+          { item: 'Pasta seca cocida (1 plato)', kcal: 330 },
+          { item: 'Salsa de tomate casera con cebolla', kcal: 100 },
+          { item: 'Queso rallado (1 cda)', kcal: 60 }
+        ],
+        imagen: crearBannerEjemplo('🍝', 'Fideos con tuco', '#e11d48', '#be123c')
+      },
+      cesar: {
+        nombre: 'Ensalada César con pollo grillado',
+        calorias: 420,
+        proteinas: 36,
+        carbohidratos: 22,
+        grasas: 21,
+        nota: 'Ligera y proteica. El aderezo César y los crutones concentran la mayoría de las grasas.',
+        ingredientes: [
+          { item: 'Pechuga de pollo grillada (140g)', kcal: 210 },
+          { item: 'Lechuga romana y crutones', kcal: 95 },
+          { item: 'Aderezo César y parmesano', kcal: 115 }
+        ],
+        imagen: crearBannerEjemplo('🥗', 'Ensalada César', '#16a34a', '#15803d')
+      },
+      salmon: {
+        nombre: 'Salmón al horno con verduras asadas',
+        calorias: 460,
+        proteinas: 35,
+        carbohidratos: 18,
+        grasas: 27,
+        nota: 'Cena ideal, rica en ácidos grasos omega-3, fibra y proteínas de alta calidad.',
+        ingredientes: [
+          { item: 'Filet de salmón al horno (160g)', kcal: 320 },
+          { item: 'Brócoli, zanahoria y zapallito', kcal: 85 },
+          { item: 'Aceite de oliva (1 cdta)', kcal: 55 }
+        ],
+        imagen: crearBannerEjemplo('🐟', 'Salmón con verduras', '#0284c7', '#0369a1')
+      },
+      tacos: {
+        nombre: '3 Tacos de pollo con pico de gallo',
+        calorias: 480,
+        proteinas: 33,
+        carbohidratos: 48,
+        grasas: 17,
+        nota: 'Equilibrados y muy sabrosos. Si usás tortillas de maíz son aún más livianos.',
+        ingredientes: [
+          { item: '3 tortillas medianas', kcal: 210 },
+          { item: 'Pollo desmenuzado condimentado (130g)', kcal: 200 },
+          { item: 'Pico de gallo y palta', kcal: 70 }
+        ],
+        imagen: crearBannerEjemplo('🌮', 'Tacos de pollo (3)', '#f59e0b', '#d97706')
+      },
+      yogur: {
+        nombre: 'Yogur griego con granola y frutos rojos',
+        calorias: 295,
+        proteinas: 17,
+        carbohidratos: 38,
+        grasas: 8,
+        nota: 'Desayuno o merienda fresca, rica en calcio, probióticos y antioxidantes.',
+        ingredientes: [
+          { item: 'Yogur griego natural (180g)', kcal: 130 },
+          { item: 'Granola crocante (30g)', kcal: 130 },
+          { item: 'Frutillas y arándanos frescos', kcal: 35 }
+        ],
+        imagen: crearBannerEjemplo('🥣', 'Yogur con granola', '#9333ea', '#7e22ce')
+      },
+      avena: {
+        nombre: 'Avena cocida con banana y canela',
+        calorias: 340,
+        proteinas: 12,
+        carbohidratos: 59,
+        grasas: 6,
+        nota: 'Energía sostenida gracias a su fibra soluble. Perfecto para arrancar el día.',
+        ingredientes: [
+          { item: 'Avena tradicional (50g)', kcal: 190 },
+          { item: 'Leche descremada (200ml)', kcal: 65 },
+          { item: '1 banana mediana en rodajas', kcal: 85 }
+        ],
+        imagen: crearBannerEjemplo('🍌', 'Avena con banana', '#eab308', '#ca8a04')
+      },
+      jamonqueso: {
+        nombre: 'Tostado de jamón y queso en pan lactal',
+        calorias: 390,
+        proteinas: 21,
+        carbohidratos: 35,
+        grasas: 18,
+        nota: 'Opción práctica y rápida. Con pan integral y queso magro bajás calorías.',
+        ingredientes: [
+          { item: '2 rebanadas de pan lactal', kcal: 160 },
+          { item: 'Queso tybo o danbo (2 fetas)', kcal: 150 },
+          { item: 'Jamón cocido natural (2 fetas)', kcal: 80 }
+        ],
+        imagen: crearBannerEjemplo('🥪', 'Tostado jamón y queso', '#d97706', '#92400e')
+      },
+      licuado: {
+        nombre: 'Licuado proteico de banana y leche',
+        calorias: 310,
+        proteinas: 28,
+        carbohidratos: 38,
+        grasas: 5,
+        nota: 'Ideal para recuperación muscular después de entrenar.',
+        ingredientes: [
+          { item: 'Proteína en polvo (1 scoop)', kcal: 120 },
+          { item: 'Leche descremada (250ml)', kcal: 85 },
+          { item: '1 banana mediana', kcal: 105 }
+        ],
+        imagen: crearBannerEjemplo('🥤', 'Licuado proteico', '#2563eb', '#1d4ed8')
+      },
+      medialunas: {
+        nombre: '2 Medialunas de manteca',
+        calorias: 380,
+        proteinas: 7,
+        carbohidratos: 46,
+        grasas: 19,
+        nota: 'Aporte rápido de energía; moderar si buscás déficit calórico.',
+        ingredientes: [
+          { item: '2 medialunas de panadería', kcal: 360 },
+          { item: 'Almíbar superficial estimado', kcal: 20 }
+        ],
+        imagen: crearBannerEjemplo('🥐', '2 Medialunas', '#d97706', '#92400e')
+      },
+      tortilla: {
+        nombre: 'Tortilla de papas (1 porción abundante)',
+        calorias: 410,
+        proteinas: 15,
+        carbohidratos: 34,
+        grasas: 24,
+        nota: 'Clásico nutritivo; si se hace al horno o con poco aceite baja bastante en calorías.',
+        ingredientes: [
+          { item: 'Papas cocidas (180g)', kcal: 155 },
+          { item: '2 huevos medianos', kcal: 145 },
+          { item: 'Cebolla y aceite de cocción', kcal: 110 }
+        ],
+        imagen: crearBannerEjemplo('🥘', 'Tortilla de papas', '#ca8a04', '#854d0e')
+      },
+      lentejas: {
+        nombre: 'Guiso de lentejas (1 plato hondo)',
+        calorias: 450,
+        proteinas: 24,
+        carbohidratos: 52,
+        grasas: 15,
+        nota: 'Excelente fuente de fibra, hierro y proteína vegetal.',
+        ingredientes: [
+          { item: 'Lentejas cocidas (180g)', kcal: 210 },
+          { item: 'Carne magra / verduras', kcal: 165 },
+          { item: 'Caldo y aceite estimado', kcal: 75 }
+        ],
+        imagen: crearBannerEjemplo('🍲', 'Guiso de lentejas', '#9a3412', '#7c2d12')
+      },
+      manzana: {
+        nombre: 'Manzana con un puñado de almendras',
+        calorias: 215,
+        proteinas: 6,
+        carbohidratos: 24,
+        grasas: 12,
+        nota: 'Colación perfecta: combina fibra con grasas saludables para dar saciedad.',
+        ingredientes: [
+          { item: '1 manzana mediana', kcal: 95 },
+          { item: 'Almendras naturales (20g)', kcal: 120 }
+        ],
+        imagen: crearBannerEjemplo('🍎', 'Manzana y almendras', '#dc2626', '#991b1b')
       }
     };
 
@@ -419,15 +1061,64 @@
     let toastTimer;
     function showToast(msg) {
       const t = document.getElementById('toast');
+      if (!t) return;
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
-    // Configuración
+    function resaltarPresetActivo(val) {
+      [1500, 2000, 2600].forEach(preset => {
+        const btn = document.getElementById(`preset-${preset}`);
+        if (!btn) return;
+        const activo = val === preset;
+        btn.setAttribute('aria-pressed', String(activo));
+        if (activo) {
+          btn.className = 'py-2 px-2 rounded-xl border-2 border-lime-400 bg-lime-400/10 text-center transition';
+        } else {
+          btn.className = 'py-2 px-2 rounded-xl border-2 border-zinc-700 bg-zinc-950 hover:border-lime-400/50 text-center transition';
+        }
+        btn.lastElementChild.className = `block text-[10px] ${activo ? 'text-lime-400' : 'text-zinc-400'}`;
+      });
+    }
+
+    // Manejadores de sincronización del modal de meta diaria
+    function sincronizarMetaDesdeSlider(valor) {
+      const num = parseInt(valor, 10) || 2000;
+      document.getElementById('preview-meta-kcal').textContent = num;
+      document.getElementById('input-meta-kcal').value = num;
+      resaltarPresetActivo(num);
+    }
+
+    function sincronizarMetaDesdeInput(valor) {
+      const num = parseInt(valor, 10);
+      if (isNaN(num)) return;
+      document.getElementById('preview-meta-kcal').textContent = num;
+      document.getElementById('slider-meta-kcal').value = Math.min(4500, Math.max(1000, num));
+      resaltarPresetActivo(num);
+    }
+
+    function ajustarMetaPaso(delta) {
+      const input = document.getElementById('input-meta-kcal');
+      const actual = parseInt(input.value, 10) || metaKcal || 2000;
+      const nuevo = Math.min(10000, Math.max(800, actual + delta));
+      input.value = nuevo;
+      document.getElementById('preview-meta-kcal').textContent = nuevo;
+      document.getElementById('slider-meta-kcal').value = Math.min(4500, Math.max(1000, nuevo));
+      resaltarPresetActivo(nuevo);
+    }
+
+    function aplicarPresetMeta(val) {
+      sincronizarMetaDesdeSlider(val);
+      document.getElementById('slider-meta-kcal').value = val;
+    }
+
     function abrirConfig() {
       document.getElementById('input-meta-kcal').value = metaKcal;
+      document.getElementById('preview-meta-kcal').textContent = metaKcal;
+      document.getElementById('slider-meta-kcal').value = Math.min(4500, Math.max(1000, metaKcal));
+      resaltarPresetActivo(metaKcal);
       document.getElementById('modal-config').classList.remove('hidden');
     }
 
@@ -435,20 +1126,18 @@
       document.getElementById('modal-config').classList.add('hidden');
     }
 
-    function guardarConfig() {
+    async function guardarConfig() {
       const nuevaMeta = parseInt(document.getElementById('input-meta-kcal').value);
       if (nuevaMeta && nuevaMeta >= 800 && nuevaMeta <= 10000) {
-        metaKcal = nuevaMeta;
-        localStorage.setItem(STORAGE_KEY_META, metaKcal);
+        if (!await persistirCambio('profile', { goal: nuevaMeta })) return;
         cerrarConfig();
         renderizar();
-        showToast('Configuración guardada');
+        showToast(`Meta diaria actualizada a ${metaKcal} kcal`);
       } else {
         showToast('Ingresá un valor entre 800 y 10000 kcal');
       }
     }
 
-    // Modal borrar todo
     function abrirConfirmarBorrar() {
       if (comidas.length === 0) return;
       document.getElementById('modal-borrar').classList.remove('hidden');
@@ -458,9 +1147,8 @@
       document.getElementById('modal-borrar').classList.add('hidden');
     }
 
-    function confirmarLimpiarDia() {
-      comidas = [];
-      localStorage.setItem(STORAGE_KEY_COMIDAS, JSON.stringify(comidas));
+    async function confirmarLimpiarDia() {
+      if (!await persistirCambio('day', { meals: [], water: vasosAgua })) return;
       cerrarConfirmarBorrar();
       renderizar();
       showToast('Se borraron todas las comidas de hoy');
@@ -490,17 +1178,40 @@
       const barra = document.getElementById('barra-progreso');
       barra.style.width = pct + '%';
 
+      const anillo = document.getElementById('anillo-progreso');
+      const elPct = document.getElementById('porcentaje-kcal');
+      const circunferencia = 2 * Math.PI * 32;
+      if (anillo) {
+        anillo.style.strokeDashoffset = circunferencia - (pct / 100) * circunferencia;
+      }
+      if (elPct) elPct.textContent = `${pct}%`;
+
+      const metaProt = Math.round((metaKcal * 0.25) / 4);
+      const metaCarb = Math.round((metaKcal * 0.45) / 4);
+      const metaGras = Math.round((metaKcal * 0.30) / 9);
+      const bProt = document.getElementById('barra-prot');
+      const bCarb = document.getElementById('barra-carb');
+      const bGras = document.getElementById('barra-gras');
+      if (bProt) bProt.style.width = Math.min(100, Math.round((totalProt / metaProt) * 100)) + '%';
+      if (bCarb) bCarb.style.width = Math.min(100, Math.round((totalCarb / metaCarb) * 100)) + '%';
+      if (bGras) bGras.style.width = Math.min(100, Math.round((totalGras / metaGras) * 100)) + '%';
+
       const restantes = Math.round(metaKcal - totalKcal);
       const badge = document.getElementById('kcal-restantes-badge');
       if (restantes >= 0) {
         badge.textContent = `Quedan ${restantes}`;
-        badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/20';
-        barra.className = 'h-full bg-emerald-500 rounded-full transition-all duration-700 ease-out';
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-lime-400/15 text-lime-400 border border-lime-400/30';
+        barra.className = 'h-full bg-gradient-to-r from-lime-400 to-emerald-400 rounded-full transition-all duration-700 ease-out';
+        if (anillo) anillo.setAttribute('stroke', '#a3e635');
       } else {
         badge.textContent = `Excedido +${Math.abs(restantes)}`;
-        badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-400 border border-rose-500/20';
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30';
         barra.className = 'h-full bg-rose-500 rounded-full transition-all duration-700 ease-out';
+        if (anillo) anillo.setAttribute('stroke', '#f43f5e');
       }
+
+      renderizarAgua();
+      actualizarSubtituloChat();
 
       const btnBorrar = document.getElementById('btn-borrar-todo');
       const lista = document.getElementById('lista-comidas');
@@ -508,10 +1219,10 @@
       if (comidas.length === 0) {
         btnBorrar.classList.add('hidden');
         lista.innerHTML = `
-          <div class="text-center py-9 bg-zinc-50 rounded-2xl border border-dashed border-zinc-200">
-            <i data-lucide="utensils" class="w-7 h-7 text-zinc-300 mx-auto mb-2"></i>
-            <p class="text-sm text-zinc-600 font-semibold">Todavía no cargaste comidas</p>
-            <p class="text-xs text-zinc-400 mt-1">Sacá una foto o probá un ejemplo arriba</p>
+          <div class="text-center py-9 bg-zinc-950/60 rounded-2xl border border-dashed border-zinc-800">
+            <i data-lucide="dumbbell" class="w-7 h-7 text-zinc-600 mx-auto mb-2"></i>
+            <p class="text-sm text-zinc-300 font-semibold">Todavía no registraste comidas</p>
+            <p class="text-xs text-zinc-500 mt-1">Sacá una foto o elegí un plato de la lista</p>
           </div>`;
         lucide.createIcons();
         return;
@@ -519,21 +1230,21 @@
 
       btnBorrar.classList.remove('hidden');
       lista.innerHTML = comidas.map((c, idx) => `
-        <div class="flex items-center gap-3 bg-white border border-zinc-100 rounded-2xl p-3 shadow-xs hover:border-zinc-200 transition fade-in">
-          <img src="${c.imagen}" alt="${escaparHTML(c.nombre)}" class="w-16 h-16 rounded-xl object-cover bg-zinc-100 shrink-0" />
+        <div class="flex items-center gap-3 bg-zinc-950/90 border border-zinc-800 rounded-2xl p-3 shadow-sm hover:border-zinc-700 transition fade-in">
+          <img src="${escaparHTML(c.imagen)}" alt="${escaparHTML(c.nombre)}" class="w-16 h-16 rounded-xl object-cover bg-zinc-900 shrink-0" />
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-start gap-2">
-              <h4 class="font-semibold text-sm text-zinc-900 truncate">${escaparHTML(c.nombre)}</h4>
-              <span class="font-bold text-sm text-emerald-600 shrink-0 tabular-nums">${Math.round(c.calorias)} kcal</span>
+              <h4 class="font-semibold text-sm text-white truncate">${escaparHTML(c.nombre)}</h4>
+              <span class="font-extrabold text-sm text-lime-400 shrink-0 tabular-nums">${Math.round(c.calorias)} kcal</span>
             </div>
-            <p class="text-[11px] text-zinc-400 mt-0.5">${c.hora}</p>
-            <div class="flex gap-2.5 mt-1.5 text-[11px] text-zinc-600">
-              <span>P: <b class="text-sky-600">${Math.round(c.proteinas)}g</b></span>
-              <span>C: <b class="text-amber-600">${Math.round(c.carbohidratos)}g</b></span>
-              <span>G: <b class="text-rose-600">${Math.round(c.grasas)}g</b></span>
+            <p class="text-[11px] text-zinc-500 mt-0.5">${escaparHTML(c.hora)}</p>
+            <div class="flex gap-2.5 mt-1.5 text-[11px] text-zinc-400">
+              <span>P: <b class="text-sky-400">${Math.round(c.proteinas)}g</b></span>
+              <span>C: <b class="text-amber-400">${Math.round(c.carbohidratos)}g</b></span>
+              <span>G: <b class="text-rose-400">${Math.round(c.grasas)}g</b></span>
             </div>
           </div>
-          <button onclick="eliminarComida(${idx})" class="p-2 text-zinc-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition" title="Eliminar comida">
+          <button onclick="eliminarComida(${idx})" class="p-2 text-zinc-600 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition" title="Eliminar comida">
             <i data-lucide="trash-2" class="w-4 h-4"></i>
           </button>
         </div>
@@ -541,14 +1252,12 @@
       lucide.createIcons();
     }
 
-    function eliminarComida(idx) {
-      comidas.splice(idx, 1);
-      localStorage.setItem(STORAGE_KEY_COMIDAS, JSON.stringify(comidas));
+    async function eliminarComida(idx) {
+      if (!await persistirCambio('day', { meals: comidas.filter((_, i) => i !== idx), water: vasosAgua })) return;
       renderizar();
       showToast('Comida eliminada');
     }
 
-    // Mostrar resultados en la tarjeta de análisis
     function mostrarResultado(data) {
       analisisPendiente = {
         ...data,
@@ -566,7 +1275,7 @@
       ul.innerHTML = (data.ingredientes || []).map(ing => `
         <li class="flex justify-between items-center gap-2">
           <span class="truncate">• ${escaparHTML(ing.item)}</span>
-          <span class="font-semibold text-zinc-900 shrink-0 tabular-nums">${Math.round(ing.kcal)} kcal</span>
+          <span class="font-semibold text-white shrink-0 tabular-nums">${Math.round(ing.kcal)} kcal</span>
         </li>
       `).join('');
 
@@ -575,7 +1284,6 @@
       lucide.createIcons();
     }
 
-    // Probar foto de ejemplo instantánea
     function probarEjemplo(clave) {
       const ejemplo = EJEMPLOS[clave];
       if (!ejemplo) return;
@@ -586,178 +1294,23 @@
       document.getElementById('resultado-actual').classList.add('hidden');
       document.getElementById('panel-analisis').scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-      // Análisis rápido para la demostración
+      const miVersion = versionChat;
       setTimeout(() => {
+        if (miVersion !== versionChat) return;
         mostrarResultado(ejemplo);
       }, 250);
     }
 
-    // Comprimir imagen (optimizada para envío rápido a Gemini)
-    function comprimirImagen(file, maxWidth = 512) {
-      return new Promise((resolve, reject) => {
-        if (!file || !file.type.startsWith('image/')) {
-          return reject(new Error('El archivo seleccionado no es una imagen válida.'));
-        }
-
-        const procesarElementoImagen = (img, cleanup) => {
-          try {
-            const canvas = document.createElement('canvas');
-            let width = img.naturalWidth || img.width;
-            let height = img.naturalHeight || img.height;
-            if (!width || !height) {
-              if (cleanup) cleanup();
-              return reject(new Error('La imagen no tiene dimensiones válidas.'));
-            }
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
-            if (cleanup) cleanup();
-            resolve(dataUrl);
-          } catch (err) {
-            if (cleanup) cleanup();
-            reject(new Error('No se pudo comprimir la imagen: ' + (err.message || 'error de canvas')));
-          }
-        };
-
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Error al leer el archivo desde el dispositivo.'));
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => procesarElementoImagen(img);
-          img.onerror = () => {
-            // Fallback con createObjectURL por si el DataURL es muy grande o tiene problemas en el navegador
-            const objectUrl = URL.createObjectURL(file);
-            const fallbackImg = new Image();
-            fallbackImg.onload = () => procesarElementoImagen(fallbackImg, () => URL.revokeObjectURL(objectUrl));
-            fallbackImg.onerror = () => {
-              URL.revokeObjectURL(objectUrl);
-              reject(new Error('Formato de imagen no soportado por el navegador (probá con JPG o PNG).'));
-            };
-            fallbackImg.src = objectUrl;
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    // Llamada a la API de Gemini con reintentos exponenciales
-    async function llamarGeminiConRetry(url, payload, maxRetries = 3) {
-      let delay = 1000;
-      for (let i = 0; i < maxRetries; i++) {
-        try {
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (response.ok) return await response.json();
-          if (response.status === 429 && i < maxRetries - 1) {
-            await new Promise(r => setTimeout(r, delay));
-            delay *= 2;
-            continue;
-          }
-          throw new Error(`HTTP ${response.status}`);
-        } catch (err) {
-          if (i === maxRetries - 1) throw err;
-          await new Promise(r => setTimeout(r, delay));
-          delay *= 2;
-        }
-      }
-    }
-
-    // Modal guía de foto
-    function abrirGuiaFoto() {
-      document.getElementById('modal-guia-foto').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function cerrarGuiaFoto() {
-      document.getElementById('modal-guia-foto').classList.add('hidden');
-    }
-
-    // Cámara en vivo (getUserMedia con fallback al input nativo)
-    let streamCamara = null;
-
-    async function abrirCamara() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        document.getElementById('input-camara').click();
+    async function analizarDataUrl(dataUrl) {
+      const miVersion = versionChat;
+      if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.includes(',')) {
+        showToast('No se pudo leer la imagen seleccionada. Probá con otra foto.');
         return;
       }
 
-      try {
-        streamCamara = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-          audio: false
-        });
-        const video = document.getElementById('video-camara');
-        video.srcObject = streamCamara;
-        document.getElementById('modal-camara').classList.remove('hidden');
-        lucide.createIcons();
-      } catch (err) {
-        console.warn('No se pudo abrir la cámara en vivo, usando selector nativo:', err);
-        document.getElementById('input-camara').click();
-      }
-    }
-
-    function cerrarCamara() {
-      if (streamCamara) {
-        streamCamara.getTracks().forEach(track => track.stop());
-        streamCamara = null;
-      }
-      const video = document.getElementById('video-camara');
-      if (video) video.srcObject = null;
-      document.getElementById('modal-camara').classList.add('hidden');
-    }
-
-    async function capturarFotoCamara() {
-      const video = document.getElementById('video-camara');
-      if (!video || !video.videoWidth) return;
-
-      const maxWidth = 512;
-      let width = video.videoWidth;
-      let height = video.videoHeight;
-      if (width > maxWidth) {
-        height = Math.round((height * maxWidth) / width);
-        width = maxWidth;
-      }
-
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(video, 0, 0, width, height);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
-
-      cerrarCamara();
-      await analizarDataUrl(dataUrl);
-    }
-
-    // Procesar archivo subido desde el input de galería
-    async function procesarImagen(event) {
-      const file = event.target.files?.[0];
-      event.target.value = '';
-      if (!file) return;
-
-      try {
-        const dataUrl = await comprimirImagen(file);
-        await analizarDataUrl(dataUrl);
-      } catch (err) {
-        const mensaje = err instanceof Error ? err.message : 'No se pudo cargar la imagen. Probá con JPG o PNG.';
-        console.error('Error al procesar la imagen:', mensaje);
-        showToast(mensaje);
-      }
-    }
-
-    // Analizar cualquier imagen en formato DataURL enviándola a tu backend (/api/generar)
-    async function analizarDataUrl(dataUrl) {
-      const base64Data = dataUrl.split(',')[1];
+      const [header, base64Data] = dataUrl.split(',');
+      const mimeMatch = header.match(/data:([^;]+);base64/i);
+      const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
 
       document.getElementById('preview-img').src = dataUrl;
       document.getElementById('panel-analisis').classList.remove('hidden');
@@ -766,18 +1319,13 @@
       document.getElementById('panel-analisis').scrollIntoView({ behavior: 'smooth', block: 'center' });
 
       try {
-        // Prompt conciso para minimizar la latencia de respuesta
-        const prompt = `Estimá calorías y macros de la comida visible. Respondé rápido en JSON español con: nombre, calorias, proteinas, carbohidratos, grasas, nota (1 frase corta) e ingredientes (máx 4 items).`;
-
-        // Envía el prompt y la imagen a tu backend, donde el servidor llama a Gemini con tu clave privada
         const apiUrl = '/api/generar';
 
-        // En vista previa (blob:/file:) no existe un servidor HTTP que resuelva rutas relativas como /api/generar
         const esVistaPreviaLocal = window.location.protocol === 'blob:' || window.location.protocol === 'file:';
         if (esVistaPreviaLocal) {
           setTimeout(() => {
             mostrarResultado({
-              nombre: 'Plato subido (vista previa sin backend)',
+              nombre: 'Plato fotografiado (vista previa sin backend)',
               calorias: 485,
               proteinas: 28,
               carbohidratos: 44,
@@ -795,16 +1343,10 @@
           return;
         }
 
-        const payload = {
-          prompt,
-          image: base64Data,
-          mimeType: 'image/jpeg'
-        };
-
         const response = await fetch(apiUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          headers: await cabecerasCuenta(),
+          body: JSON.stringify({ image: base64Data, mimeType })
         });
 
         if (!response.ok) {
@@ -812,20 +1354,14 @@
           try {
             const errBody = await response.json();
             if (errBody?.error) mensajeError = errBody.error;
-          } catch (_) {
-            // Mantener mensaje por defecto si la respuesta no es JSON
-          }
-
+          } catch (_) {}
           if (response.status === 429) {
             mensajeError = 'Se superó el límite de pedidos. Esperá unos segundos y volvé a intentar.';
           }
-
           throw new Error(mensajeError);
         }
 
         const result = await response.json();
-
-        // Soporta tanto el JSON ya parseado desde tu servidor como la respuesta cruda de Gemini
         const parsed = result.nombre
           ? result
           : JSON.parse(result.candidates?.[0]?.content?.parts?.[0]?.text || result.text || '{}');
@@ -834,26 +1370,28 @@
           throw new Error('La respuesta del servidor no incluyó los datos nutricionales esperados.');
         }
 
-        mostrarResultado({
-          ...parsed,
-          imagen: dataUrl
-        });
-
+        if (miVersion !== versionChat) return;
+        mostrarResultado({ ...parsed, imagen: dataUrl });
       } catch (err) {
+        if (miVersion !== versionChat) return;
         console.error('Error en /api/generar:', err);
         cerrarAnalisis();
         showToast(err.message || 'No se pudo analizar la foto. Intentá nuevamente.');
       }
     }
 
-    function guardarComidaActual() {
-      if (!analisisPendiente) return;
-      comidas.unshift(analisisPendiente);
-      localStorage.setItem(STORAGE_KEY_COMIDAS, JSON.stringify(comidas));
-      analisisPendiente = null;
-      cerrarAnalisis();
-      renderizar();
-      showToast('¡Comida sumada a tu día!');
+    async function guardarComidaActual() {
+      if (!analisisPendiente || guardandoComida) return;
+      const pendiente = analisisPendiente;
+      const miVersion = versionChat;
+      guardandoComida = true;
+      try {
+        if (!await persistirCambio('day', { meals: [pendiente, ...comidas], water: vasosAgua })) return;
+        if (miVersion !== versionChat) return;
+        if (analisisPendiente === pendiente) cerrarAnalisis();
+        renderizar();
+        showToast('¡Comida sumada a tu día!');
+      } finally { guardandoComida = false; }
     }
 
     function cerrarAnalisis() {
@@ -861,8 +1399,353 @@
       analisisPendiente = null;
     }
 
-    // Render inicial
+    // =========================================================================
+    // CHAT IA COACH FITNESS (Rutinas según ocasión, kcal quemadas y nutrición)
+    // =========================================================================
+
+    function obtenerResumenDiaActual() {
+      const totalKcal = Math.round(comidas.reduce((acc, c) => acc + (c.calorias || 0), 0));
+      const totalProt = Math.round(comidas.reduce((acc, c) => acc + (c.proteinas || 0), 0));
+      const totalCarb = Math.round(comidas.reduce((acc, c) => acc + (c.carbohidratos || 0), 0));
+      const totalGras = Math.round(comidas.reduce((acc, c) => acc + (c.grasas || 0), 0));
+      const restantes = Math.round(metaKcal - totalKcal);
+      return { totalKcal, totalProt, totalCarb, totalGras, restantes };
+    }
+
+    function actualizarSubtituloChat() {
+      const sub = document.getElementById('chat-contexto-subtitulo');
+      if (!sub) return;
+      const { totalKcal, restantes } = obtenerResumenDiaActual();
+      if (restantes >= 0) {
+        sub.textContent = `${totalKcal} / ${metaKcal} kcal • Quedan ${restantes} kcal hoy`;
+        sub.className = 'text-[11px] text-lime-400 font-semibold truncate';
+      } else {
+        sub.textContent = `${totalKcal} / ${metaKcal} kcal • Excedido +${Math.abs(restantes)} kcal`;
+        sub.className = 'text-[11px] text-rose-400 font-semibold truncate';
+      }
+    }
+
+    function formatearTextoChatSeguro(texto) {
+      const escapado = String(texto || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+      return escapado
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="text-white font-bold">$1</strong>')
+        .replace(/\n/g, '<br />');
+    }
+
+    function asegurarMensajeBienvenida() {
+      if (historialChat.length === 0) {
+        const { totalKcal, restantes } = obtenerResumenDiaActual();
+        const estadoTexto = restantes >= 0
+          ? `Hoy llevás **${totalKcal} kcal** y te quedan **${restantes} kcal** disponibles.`
+          : `Hoy llevás **${totalKcal} kcal** (te pasaste por **${Math.abs(restantes)} kcal**).`;
+        historialChat.push({
+          rol: 'ia',
+          texto: `¡Hola! Soy tu **Coach CalorIA** 💪\n\n${estadoTexto}\n\nLas calorías quemadas son orientativas; no reemplazo a un profesional de salud.\n\nTocá una de las ocasiones de arriba o escribime qué tiempo y lugar tenés para armarte una **rutina paso a paso**, calcular cuántas **calorías quemarías** y darte **consejos de alimentación**.`
+        });
+        localStorage.setItem(claveChat(), JSON.stringify(historialChat));
+      }
+    }
+
+    function renderizarChat() {
+      const contenedor = document.getElementById('chat-mensajes');
+      if (!contenedor) return;
+      asegurarMensajeBienvenida();
+
+      contenedor.innerHTML = historialChat.map(m => {
+        if (m.rol === 'usuario') {
+          return `
+            <div class="flex justify-end fade-in">
+              <div class="max-w-[85%] bg-lime-400 text-zinc-950 font-semibold text-xs leading-relaxed px-3.5 py-2.5 rounded-2xl rounded-br-sm shadow-sm">
+                ${formatearTextoChatSeguro(m.texto)}
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="flex justify-start fade-in">
+            <div class="max-w-[90%] bg-zinc-800/95 border border-zinc-700/80 text-zinc-100 text-xs leading-relaxed px-3.5 py-3 rounded-2xl rounded-bl-sm shadow-sm">
+              ${formatearTextoChatSeguro(m.texto)}
+            </div>
+          </div>`;
+      }).join('');
+
+      contenedor.scrollTop = contenedor.scrollHeight;
+    }
+
+    function abrirChatIA() {
+      actualizarSubtituloChat();
+      renderizarChat();
+      document.getElementById('modal-chat-ia').classList.remove('hidden');
+      lucide.createIcons();
+      setTimeout(() => {
+        const contenedor = document.getElementById('chat-mensajes');
+        if (contenedor) contenedor.scrollTop = contenedor.scrollHeight;
+      }, 60);
+    }
+
+    function cerrarChatIA() {
+      document.getElementById('modal-chat-ia').classList.add('hidden');
+    }
+
+    function limpiarChatIA() {
+      if (enviandoChat) return;
+      historialChat = [];
+      localStorage.removeItem(claveChat());
+      renderizarChat();
+      showToast('Historial del chat reiniciado');
+    }
+
+    function enviarSugerenciaChat(texto) {
+      const input = document.getElementById('input-chat-ia');
+      if (input) input.value = texto;
+      enviarMensajeChat(texto);
+    }
+
+    function manejarEnvioChat(event) {
+      event.preventDefault();
+      const input = document.getElementById('input-chat-ia');
+      const texto = input.value.trim();
+      if (!texto) return;
+      input.value = '';
+      enviarMensajeChat(texto);
+    }
+
+    function generarRespuestaCoachLocal(pregunta) {
+      const q = pregunta.toLowerCase();
+      const { totalProt, totalCarb, totalGras, restantes } = obtenerResumenDiaActual();
+      const litrosAgua = (vasosAgua * 0.25).toFixed(1);
+
+      const consejoAgua = vasosAgua < 6
+        ? `• **Hidratación:** Llevás **${vasosAgua} vasos (${litrosAgua}L)**. Sumá 2 vasos más antes y después de entrenar.`
+        : `• **Hidratación:** ¡Muy bien! Llevás **${vasosAgua} vasos (${litrosAgua}L)**. Seguí así.`;
+
+      const consejoKcalHoy = restantes >= 500
+        ? `• **Balance de hoy:** Te quedan **${restantes} kcal** (llevás P: ${totalProt}g / C: ${totalCarb}g / G: ${totalGras}g). Podés hacer una comida principal completa con buena proteína y carbohidratos moderados.`
+        : restantes >= 0
+          ? `• **Balance de hoy:** Te quedan **${restantes} kcal**. Priorizá proteína magra y vegetales para quedar saciado sin pasarte de tu meta.`
+          : `• **Balance de hoy:** Estás **${Math.abs(restantes)} kcal** arriba de tu meta. No hace falta compensar comidas con ejercicio ni saltarte comidas. Mantené tus hábitos habituales y consultá a un profesional si necesitás ajustar tu objetivo.`;
+
+      if (q.includes('gym') || q.includes('gimnasio') || q.includes('fuerza') || q.includes('1 hora')) {
+        return `🏋️ **Rutina de Gym — 1 hora (Fuerza e Hipertrofia)**
+
+**1) Paso a paso:**
+• **Entrada en calor (8 min):** Movilidad articular + 5 min bici o cinta suave.
+• **Sentadilla o Prensa:** 4 series × 8–10 reps (descanso 90s).
+• **Press de banca o pecho en máquina:** 4 series × 8–10 reps (90s).
+• **Remo con barra o polea baja:** 3 series × 10–12 reps (75s).
+• **Press militar con mancuernas:** 3 series × 10 reps (60s).
+• **Plancha abdominal:** 3 series × 45 seg (45s).
+
+**2) Gasto calórico orientativo (no personalizado):**
+• **320 a 480 kcal** (según peso corporal e intensidad de los descansos).
+
+**3) Sugerencias generales de alimentación:**
+• **Pre-entreno (45–60 min antes):** Banana + café o tostada con queso magro.
+• **Post-entreno:** Comida con **25–35g de proteína** (pollo, carne magra, huevos o licuado proteico).
+${consejoKcalHoy}
+${consejoAgua}`;
+      }
+
+      if (q.includes('casa') || q.includes('sin equipo') || q.includes('25 min')) {
+        return `🏠 **Rutina en Casa sin Equipo — 25 min**
+
+**1) Paso a paso (3 vueltas, descanso 60s entre vueltas):**
+• **Sentadillas al aire:** 15 reps.
+• **Flexiones de brazo (comunes o con rodillas):** 10–12 reps.
+• **Estocadas alternadas:** 10 reps por pierna.
+• **Puente de glúteos:** 15 reps (apretando 1 seg arriba).
+• **Escaladores (Mountain Climbers):** 30 seg.
+• **Plancha frontal:** 30–40 seg.
+
+**2) Gasto calórico orientativo (no personalizado):**
+• **180 a 260 kcal** (muy efectivo para activar metabolismo sin salir).
+
+**3) Sugerencias generales de alimentación:**
+• Comé liviano antes si entrenás pronto (ej: fruta o yogur).
+• Al terminar, priorizá proteína y vegetales frescos.
+${consejoKcalHoy}
+${consejoAgua}`;
+      }
+
+      if (q.includes('cardio') || q.includes('caminata') || q.includes('correr') || q.includes('40 min')) {
+        return `🏃 **Plan Cardio / Caminata Activa — 40 min**
+
+**1) Paso a paso:**
+• **Min 0 a 5:** Caminata suave para entrar en calor.
+• **Min 5 a 30:** Ritmo rápido constante (o intervalos: 2 min rápido / 1 min trote suave).
+• **Min 30 a 35:** Máximo paso sostenido o subida leve.
+• **Min 35 a 40:** Vuelta a la calma y estiramiento de gemelos y cuádriceps.
+
+**2) Gasto calórico orientativo (no personalizado):**
+• **220 a 340 kcal** en caminata rápida (o **380 a 480 kcal** si trotas).
+
+**3) Sugerencias generales de alimentación:**
+• Elegí un momento en el que te sientas cómodo y con energía; no es necesario entrenar en ayunas.
+• Al terminar, reponé líquidos y sumá una colación fresca (manzana + almendras o yogur griego).
+${consejoKcalHoy}
+${consejoAgua}`;
+      }
+
+      if (q.includes('exprés') || q.includes('expres') || q.includes('15 min') || q.includes('hiit') || q.includes('rápida')) {
+        return `🔥 **Rutina Exprés HIIT — 15 min**
+
+**1) Paso a paso (3 rondas de 40s trabajo / 20s descanso):**
+• **Jumping Jacks** (saltos tijera).
+• **Sentadilla + salto** (o sentadilla rápida sin salto).
+• **Flexiones de brazo** a ritmo constante.
+• **Rodillas arriba** en el lugar.
+• **Plancha con toque de hombro.**
+
+**2) Gasto calórico orientativo (no personalizado):**
+• **150 a 220 kcal** en solo 15 minutos (+ gasto post-entreno elevado).
+
+**3) Sugerencias generales de alimentación:**
+• Adaptá la intensidad a tu experiencia y frená si sentís dolor o mareos. No entrenes con el estómago lleno; esperá al menos 90 min tras una comida fuerte.
+• Post-entreno: agua fría y una fuente de proteína liviana.
+${consejoKcalHoy}
+${consejoAgua}`;
+      }
+
+      if (q.includes('cenar') || q.includes('cena') || q.includes('comer') || q.includes('kcal')) {
+        let opcionesCena = '';
+        if (restantes >= 550) {
+          opcionesCena = `• **Opción 1 (~460 kcal):** Salmón o pollo al horno con verduras asadas y aceite de oliva.\n• **Opción 2 (~540 kcal):** Bowl de pollo, palta y arroz integral.`;
+        } else if (restantes >= 300) {
+          opcionesCena = `• **Opción 1 (~340 kcal):** Omelette de 3 huevos con tomate, espinaca y queso magro.\n• **Opción 2 (~380 kcal):** Ensalada César liviana o pollo grillado con ensalada mixta.`;
+        } else if (restantes > 0) {
+          opcionesCena = `• **Opción 1 (~220 kcal):** Yogur griego con frutillas y 10g de almendras.\n• **Opción 2 (~260 kcal):** Revuelto de 2 claras + 1 huevo con zapallito y tomate.`;
+        } else {
+          opcionesCena = `• **Opción liviana (~180 kcal):** Sopa de verduras o ensalada verde con 1 lata de atún al natural.\n• **Tip:** Tomá un vaso grande de agua o té de hierbas para ayudar a la saciedad.`;
+        }
+
+        return `🍽️ **Ideas para cenar según tu progreso de hoy**
+
+${consejoKcalHoy}
+
+**Opciones recomendadas:**
+${opcionesCena}
+
+**Tip extra:** Intentá cenar al menos **2 horas antes de dormir** para descansar mejor.
+${consejoAgua}`;
+      }
+
+      if (q.includes('pre') || q.includes('post') || q.includes('entreno') || q.includes('tips')) {
+        return `⚡ **Tips de alimentación Pre y Post entreno**
+
+• **Pre-entreno (30–60 min antes):** Carbohidratos de fácil digestión para tener energía rápida (ej: **1 banana**, tostada con miel o avena liviana).
+• **Post-entreno (hasta 2 hs después):** Combiná **proteína (20–35g)** + un poco de carbohidrato para recuperar músculo (ej: licuado proteico, pollo con arroz o tostadas con huevo).
+• **Evitá:** Grasas pesadas o frituras justo antes de entrenar porque retrasan la digestión.
+
+${consejoKcalHoy}
+${consejoAgua}`;
+      }
+
+      return `💪 **Plan personalizado de tu Coach CalorIA**
+
+Para tu consulta ("${pregunta}"), te recomiendo este esquema rápido:
+
+**1) Rutina sugerida (25–30 min):**
+• **Entrada en calor (5 min):** Movilidad de hombros, cadera y caminata en el lugar.
+• **Circuito (3 vueltas):** 12 sentadillas, 10 flexiones, 12 remos o puente de glúteos y 30s de plancha.
+• **Cardio final (5 min):** Caminata rápida o escaladores suaves.
+
+**2) Gasto calórico orientativo (no personalizado):**
+• **190 a 280 kcal** (ajustá el ritmo para mantener respiración agitada pero controlada).
+
+**3) Sugerencias generales de alimentación:**
+${consejoKcalHoy}
+• Priorizá alimentos reales con buena proteína en tu próxima comida.
+${consejoAgua}
+
+¿Querés que la adapte a **gym**, **casa**, **cardio** o **rutina exprés de 15 min**?`;
+    }
+
+    async function enviarMensajeChat(textoUsuario) {
+      if (enviandoChat) return;
+      if (!textoUsuario.trim() || textoUsuario.length > 2000) {
+        showToast('Escribí una consulta de hasta 2000 caracteres.');
+        return;
+      }
+      enviandoChat = true;
+      const miVersionChat = versionChat;
+      historialChat.push({ rol: 'usuario', texto: textoUsuario });
+      localStorage.setItem(claveChat(), JSON.stringify(historialChat));
+      renderizarChat();
+
+      const typing = document.getElementById('chat-typing');
+      const btnEnviar = document.getElementById('btn-enviar-chat');
+      if (typing) typing.classList.remove('hidden');
+      if (btnEnviar) btnEnviar.disabled = true;
+
+      const { totalKcal, totalProt, totalCarb, totalGras } = obtenerResumenDiaActual();
+      const esVistaPreviaLocal = window.location.protocol === 'blob:' || window.location.protocol === 'file:';
+
+      try {
+        let respuestaIA = '';
+
+        if (esVistaPreviaLocal) {
+          await new Promise(r => setTimeout(r, 550));
+          respuestaIA = '**Modo local sin conexión a Gemini.** Sugerencias generales predefinidas.\n\n' + generarRespuestaCoachLocal(textoUsuario);
+        } else {
+          const response = await fetch('/api/generar', {
+            method: 'POST',
+            headers: await cabecerasCuenta(),
+            body: JSON.stringify({
+              mode: 'coach',
+              message: textoUsuario,
+              context: { metaKcal, totalKcal, totalProt, totalCarb, totalGras, vasosAgua }
+            })
+          });
+
+          if (!response.ok) throw new Error('No se pudo obtener una respuesta. Verificá tu sesión, pago vigente y conexión.');
+          const data = await response.json();
+          respuestaIA =
+            data.text ||
+            data.respuesta ||
+            data.candidates?.[0]?.content?.parts?.[0]?.text ||
+            '';
+
+          if (!respuestaIA.trim()) throw new Error('Respuesta vacía del Coach');
+        }
+
+        if (miVersionChat !== versionChat) return;
+        historialChat.push({ rol: 'ia', texto: respuestaIA });
+        localStorage.setItem(claveChat(), JSON.stringify(historialChat));
+      } catch (err) {
+        if (miVersionChat !== versionChat) return;
+        console.warn('Usando motor local de respaldo para Coach IA:', err);
+        const respaldo = 'No se pudo conectar con el Coach IA. Verificá tu sesión, pago vigente y conexión. No se generó una respuesta de IA.';
+        historialChat.push({ rol: 'ia', texto: respaldo });
+        localStorage.setItem(claveChat(), JSON.stringify(historialChat));
+      } finally {
+        if (miVersionChat !== versionChat) return;
+        enviandoChat = false;
+        if (typing) typing.classList.add('hidden');
+        if (btnEnviar) btnEnviar.disabled = false;
+        renderizarChat();
+        lucide.createIcons();
+      }
+    }
+
+    function renderizarGridEjemplos() {
+      document.getElementById('grid-ejemplos').innerHTML = Object.entries(EJEMPLOS).map(([key, e]) => `
+        <button onclick="probarEjemplo('${key}')" class="flex flex-col items-start gap-1 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded-2xl p-2.5 text-left transition">
+          <span class="text-[11px] font-bold text-zinc-200 leading-tight">${escaparHTML(e.nombre)}</span>
+          <span class="text-[10px] text-zinc-500 font-semibold">${e.calorias} kcal</span>
+        </button>`).join('');
+    }
+    renderizarGridEjemplos();
     renderizar();
-  </script>
+    </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+  <script src="/sync.js"></script>
+  <script src="/historial.js"></script>
+  <script src="/camara.js"></script>
+  <script src="/account.js"></script>
+  <script src="/payments.js"></script>
 </body>
 </html>
