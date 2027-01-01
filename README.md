@@ -81,6 +81,14 @@ No se implementa webhook: la decisión de acceso usa el estado **actual de las A
 
 Si la creación de checkout agota el tiempo o falla después de reservar la fila, **no se intenta crear otra suscripción automáticamente**. Se informa revisión requerida. El administrador debe consultar en Mercado Pago la `reference` guardada y conciliar con la suscripción realmente creada antes de cambiar la fila. No borrar la reserva ni volver a suscribirse sin verificar: podría producir cobros duplicados. Un checkout pendiente se reutiliza; una suscripción activa/pausada no se duplica. Tras cancelar, no se permite volver a suscribirse hasta finalizar el período pagado.
 
+## Foto del plato con cámara en vivo
+
+**Sacar foto del plato** abre una vista de cámara (`getUserMedia`), preferentemente trasera, sin audio ni selector de galería. **Tomar foto y analizar** captura un único fotograma JPEG (lado mayor de hasta 512 px) y lo pasa al análisis autenticado existente. No se envía video ni se analiza al abrir la cámara. Se retiraron la carga de archivos y el conversor HEIC.
+
+Requiere HTTPS, una cámara disponible y permiso del usuario. Si no está disponible o se deniega el permiso, muestra un aviso con reintento; no ofrece galería como alternativa. Cancelar/Escape, ocultar la app/página, salir, cambiar de cuenta o perder acceso detienen la cámara. Si llega una autorización después de cancelar, el stream tardío también se detiene. El modal conserva el foco de teclado.
+
+La app móvil del PR #3 muestra esta web en una WebView y declara el permiso de cámara; no se modifica ni se recompila el APK con este cambio. Hay que probar permiso, captura, cancelación y análisis en Android/iPhone reales. El panel requiere una cuenta con prueba o pago vigente y no hay cuenta de prueba ni bypass de preview documentado.
+
 ## Historial del día en imagen
 
 El botón **Descargar historial** reemplaza el aviso de sincronización del panel. Abre una vista previa con descarga PNG de la fecha local, comidas y horarios, calorías, macronutrientes, objetivo y agua actualmente visibles. Genera la imagen en el navegador, sin subir datos ni incluir email, chat o fotos. Más de 10 comidas se reparten en imágenes numeradas con los totales del día en cada una. No consulta días anteriores.

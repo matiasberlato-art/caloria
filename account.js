@@ -41,6 +41,7 @@ function aplicarEstadoCuenta({ goal, meals, water }) {
   renderizar();
 }
 function cambiarUsuario(user) {
+  cerrarCamara(false);
   cerrarHistorial(false);
   if (typeof cambioCuentaPago === 'function') cambioCuentaPago();
   versionChat++;

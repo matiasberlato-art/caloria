@@ -16,7 +16,7 @@ function mostrarAccesoPago(active) {
   accesoPago = active;
   document.getElementById('pantalla-paywall').classList.toggle('hidden', active);
   document.getElementById('app-principal').classList.toggle('hidden', !active);
-  if (!active) { cerrarChatIA(); cerrarAnalisis(); cerrarConfig(); cerrarConfirmarBorrar(); }
+  if (!active) { cerrarCamara(false); cerrarChatIA(); cerrarAnalisis(); cerrarConfig(); cerrarConfirmarBorrar(); }
 }
 function cambioCuentaPago() {
   versionPago++;

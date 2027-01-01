@@ -8,8 +8,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Conversor automático de fotos HEIC/HEIF (iPhone / Android modernos) a JPEG -->
-  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -434,34 +432,27 @@
           </section>
         </div>
 
-        <!-- COLUMNA DERECHA (7 cols en desktop): Subir foto, Consejo HEIC, Panel Análisis, 20 Platos rápidos -->
+        <!-- COLUMNA DERECHA (7 cols en desktop): Sacar foto, Consejos de cámara, Panel Análisis, 20 Platos rápidos -->
         <div class="lg:col-span-7 space-y-5">
 
-          <!-- Subir foto del plato -->
+          <!-- Sacar foto del plato en el momento -->
           <section class="space-y-3">
-            <input type="file" id="input-galeria" accept="image/*,.heic,.heif,.webp,.avif,.png,.jpg,.jpeg" class="hidden" onchange="procesarImagen(event)" />
-
-            <button onclick="document.getElementById('input-galeria').click()" class="w-full flex items-center justify-between gap-4 bg-gradient-to-r from-lime-400 via-lime-400 to-emerald-400 hover:brightness-105 active:scale-[0.99] text-zinc-950 rounded-3xl py-5 px-6 shadow-xl shadow-lime-400/15 transition text-left">
+            <button id="btn-abrir-camara" onclick="abrirCamara()" class="w-full flex items-center justify-between gap-4 bg-gradient-to-r from-lime-400 via-lime-400 to-emerald-400 hover:brightness-105 active:scale-[0.99] text-zinc-950 rounded-3xl py-5 px-6 shadow-xl shadow-lime-400/15 transition text-left">
               <div class="flex items-center gap-4">
                 <div class="w-12 h-12 rounded-2xl bg-zinc-950/15 flex items-center justify-center shrink-0">
                   <i data-lucide="camera" class="w-6 h-6 text-zinc-950"></i>
                 </div>
                 <div>
-                  <span class="block text-base sm:text-lg font-black leading-tight tracking-tight">Subir foto del plato</span>
-                  <span class="block text-xs text-zinc-900/80 font-semibold mt-0.5">JPG, PNG, WebP o HEIC • Análisis automático con IA</span>
+                  <span class="block text-base sm:text-lg font-black leading-tight tracking-tight">Sacar foto del plato</span>
+                  <span class="block text-xs text-zinc-900/80 font-semibold mt-0.5">Abrí la cámara y tomá la foto en el momento</span>
                 </div>
               </div>
               <i data-lucide="chevron-right" class="w-6 h-6 text-zinc-950/80 shrink-0"></i>
             </button>
 
-            <!-- Consejo HEIC / Android / iPhone -->
             <div class="bg-zinc-900/70 border border-zinc-800/90 rounded-2xl px-4 py-3 flex items-start gap-3">
               <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
-              <div class="text-xs text-zinc-400 leading-relaxed">
-                <p class="font-semibold text-zinc-200 mb-0.5">¿No te toma la foto del celular?</p>
-                <p><b class="text-zinc-300">Android:</b> abrí la foto, tocá los <b>3 puntos (⋮)</b> → <b>Convertir a PNG/JPG</b> (o sacale captura).</p>
-                <p class="mt-0.5"><b class="text-zinc-300">iPhone (Apple):</b> sacale una <b>captura de pantalla</b> a la foto, o activá JPG en <i>Configuración → Cámara → Formatos → Más compatible</i>.</p>
-              </div>
+              <p class="text-xs text-zinc-400 leading-relaxed">Permití el acceso a la cámara cuando se solicite. Usá buena luz y encuadrá el plato completo. La foto se envía para analizar solo al tocar <b class="text-zinc-200">Tomar foto y analizar</b>; no se eligen imágenes de la galería.</p>
             </div>
           </section>
 
@@ -614,6 +605,19 @@
     </div>
   </div>
 
+
+  <div id="modal-camara" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="camara-titulo" aria-describedby="camara-estado">
+    <section class="w-full max-w-lg rounded-3xl border border-zinc-700 bg-zinc-900 p-4 space-y-4 max-h-[95dvh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="camara-titulo" class="font-bold text-lg text-white">Sacar foto del plato</h2>
+        <button id="btn-cerrar-camara" type="button" onclick="cerrarCamara()" class="rounded-xl border border-zinc-700 px-3 py-2 text-sm text-white">Cancelar</button>
+      </div>
+      <video id="video-camara" autoplay muted playsinline aria-label="Vista en vivo de la cámara" class="w-full max-h-[50dvh] rounded-2xl bg-black object-contain"></video>
+      <p id="camara-estado" role="status" aria-live="polite" class="text-sm text-zinc-300">Abriendo cámara…</p>
+      <button id="btn-reintentar-camara" type="button" onclick="abrirCamara()" class="hidden w-full rounded-2xl border border-zinc-600 px-4 py-3 text-sm text-white">Reintentar cámara</button>
+      <button id="btn-capturar-foto" type="button" onclick="capturarFoto()" disabled class="w-full rounded-2xl bg-lime-400 px-4 py-3 font-bold text-zinc-950 disabled:opacity-40 disabled:cursor-not-allowed">Tomar foto y analizar</button>
+    </section>
+  </div>
 
   <div id="modal-config" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4 fade-in">
@@ -1105,111 +1109,6 @@
       resaltarPresetActivo(nuevo);
     }
 
-    async function comprimirImagen(file, maxWidth = 512) {
-      if (!file) throw new Error('No se seleccionó ningún archivo.');
-
-      const nombre = (file.name || '').toLowerCase();
-      const tipo = (file.type || '').toLowerCase();
-      const esHeic =
-        tipo.includes('heic') ||
-        tipo.includes('heif') ||
-        nombre.endsWith('.heic') ||
-        nombre.endsWith('.heif');
-
-      if (esHeic) {
-        if (typeof heic2any !== 'function') {
-          throw new Error('No se cargó el conversor de fotos HEIC. Revisá tu conexión o probá con JPG.');
-        }
-        try {
-          showToast('Convirtiendo foto HEIC del celular...');
-          const heicBlob = file.type ? file : new Blob([file], { type: 'image/heic' });
-          const convertido = await heic2any({
-            blob: heicBlob,
-            toType: 'image/jpeg',
-            quality: 0.72
-          });
-          file = Array.isArray(convertido) ? convertido[0] : convertido;
-        } catch (err) {
-          console.warn('No se pudo convertir HEIC con heic2any:', err);
-          throw new Error('No se pudo convertir esta foto HEIC en el navegador. Probá con una captura de pantalla o JPG.');
-        }
-      }
-
-      if (!file || (!file.type.startsWith('image/') && !esHeic)) {
-        throw new Error('El archivo seleccionado no es una imagen válida.');
-      }
-
-      // Decodificación rápida del nuevo adjunto, con fallback al lector existente.
-      if (typeof createImageBitmap === 'function') {
-        try {
-          const bitmap = await createImageBitmap(file);
-          try {
-            const canvas = document.createElement('canvas');
-            const width = Math.min(bitmap.width, maxWidth);
-            const height = Math.round(bitmap.height * width / bitmap.width);
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext('2d').drawImage(bitmap, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
-            if (dataUrl.startsWith('data:image/jpeg;base64,')) return dataUrl;
-          } finally {
-            bitmap.close?.();
-          }
-        } catch (_) {
-          // Si el navegador no puede decodificar con bitmap, probar Image y FileReader.
-        }
-      }
-
-      return new Promise((resolve, reject) => {
-
-        const procesarElementoImagen = (img, cleanup) => {
-          try {
-            const canvas = document.createElement('canvas');
-            let width = img.naturalWidth || img.width;
-            let height = img.naturalHeight || img.height;
-            if (!width || !height) {
-              if (cleanup) cleanup();
-              return reject(new Error('La imagen no tiene dimensiones válidas.'));
-            }
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
-            if (cleanup) cleanup();
-            resolve(dataUrl);
-          } catch (err) {
-            if (cleanup) cleanup();
-            reject(new Error('No se pudo comprimir la imagen: ' + (err.message || 'error de canvas')));
-          }
-        };
-
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Error al leer el archivo desde el dispositivo.'));
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => procesarElementoImagen(img);
-          img.onerror = () => {
-            // Fallback con createObjectURL por si el DataURL es muy grande o tiene problemas en el navegador
-            const objectUrl = URL.createObjectURL(file);
-            const fallbackImg = new Image();
-            fallbackImg.onload = () => procesarElementoImagen(fallbackImg, () => URL.revokeObjectURL(objectUrl));
-            fallbackImg.onerror = () => {
-              URL.revokeObjectURL(objectUrl);
-              reject(new Error('Formato de imagen no soportado por el navegador (probá con JPG o PNG).'));
-            };
-            fallbackImg.src = objectUrl;
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
     function aplicarPresetMeta(val) {
       sincronizarMetaDesdeSlider(val);
       document.getElementById('slider-meta-kcal').value = val;
@@ -1323,7 +1222,7 @@
           <div class="text-center py-9 bg-zinc-950/60 rounded-2xl border border-dashed border-zinc-800">
             <i data-lucide="dumbbell" class="w-7 h-7 text-zinc-600 mx-auto mb-2"></i>
             <p class="text-sm text-zinc-300 font-semibold">Todavía no registraste comidas</p>
-            <p class="text-xs text-zinc-500 mt-1">Subí una foto o elegí un plato de la derecha</p>
+            <p class="text-xs text-zinc-500 mt-1">Sacá una foto o elegí un plato de la lista</p>
           </div>`;
         lucide.createIcons();
         return;
@@ -1402,26 +1301,6 @@
       }, 250);
     }
 
-    async function procesarImagen(event) {
-      const miVersion = versionChat;
-      const file = event.target.files?.[0];
-      event.target.value = '';
-      if (!file) return;
-
-      try {
-        const dataUrl = await comprimirImagen(file);
-        if (!dataUrl) {
-          throw new Error('No se pudo leer la imagen seleccionada.');
-        }
-        if (miVersion !== versionChat) return;
-        await analizarDataUrl(dataUrl);
-      } catch (err) {
-        const mensaje = err instanceof Error ? err.message : 'No se pudo cargar la imagen. Probá con otra foto.';
-        console.error('Error al procesar la imagen:', mensaje);
-        showToast(mensaje);
-      }
-    }
-
     async function analizarDataUrl(dataUrl) {
       const miVersion = versionChat;
       if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.includes(',')) {
@@ -1446,7 +1325,7 @@
         if (esVistaPreviaLocal) {
           setTimeout(() => {
             mostrarResultado({
-              nombre: 'Plato subido (vista previa sin backend)',
+              nombre: 'Plato fotografiado (vista previa sin backend)',
               calorias: 485,
               proteinas: 28,
               carbohidratos: 44,
@@ -1865,6 +1744,7 @@ ${consejoAgua}
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
   <script src="/sync.js"></script>
   <script src="/historial.js"></script>
+  <script src="/camara.js"></script>
   <script src="/account.js"></script>
   <script src="/payments.js"></script>
 </body>
